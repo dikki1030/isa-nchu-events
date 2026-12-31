@@ -362,8 +362,14 @@ body:has(dialog[open]){overflow:hidden}
 .rail{gap:19px}
 .gallery:before{bottom:16%}
 .gallery .thumb{width:clamp(31px,9vw,48px);padding:1px}
+@media(min-width:1241px){
+ .gallery .thumb{width:clamp(40px,3.24vw,48px)}
+ .rail{gap:10px;flex-wrap:nowrap}
+ .rail a{font-size:14px;white-space:nowrap}
+ .gallery:before{bottom:17%}
+}
 @media(max-width:850px){.insta-strip{grid-template-columns:repeat(3,1fr)}.photo-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:550px){.photo-grid,.insta-strip{grid-template-columns:1fr 1fr;gap:8px}.gallery .controls{gap:3px}.gallery .controls button{width:9.6vw;height:34px;font-size:16px}.gallery .thumb img{height:28px}.gallery:before{bottom:30%}.photo-grid span{font-size:12px}}
+@media(max-width:550px){.photo-grid,.insta-strip{grid-template-columns:1fr 1fr;gap:8px}.gallery .controls{gap:3px}.gallery .controls button{width:clamp(30px,9.6vw,44px);height:34px;font-size:16px}.gallery .thumb img{height:28px}.photo-grid span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html:not(.play) *:after{animation:none!important;transition:none!important}}
 
 /* Navigation and arrival */
@@ -378,10 +384,11 @@ nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
 .btn span{transition:transform .35s}
 .play .btn:hover span{transform:translate(2px,-2px)}
 .mast{position:relative}
-.tiranga{display:block;position:absolute;left:59%;width:35%;top:-10%;padding:0;border:0;transform:rotate(-6deg);filter:drop-shadow(0 6px 5px #8245001a)}
+.tiranga{display:block;position:absolute;left:60%;width:32%;top:-9%;padding:0;border:0;transform:rotate(-6deg);filter:drop-shadow(0 6px 5px #8245001a)}
 .tiranga canvas{width:100%;height:auto;display:block}
 .tiranga:disabled{cursor:default}
 .hero h1 span,.hero h1 em{display:inline-block}
+@media(max-width:370px){.hero .actions .btn{padding:12px 11px;font-size:13px}.hero .actions .text{font-size:13px}.hero .actions{gap:10px}}
 @keyframes liftWord{from{opacity:0;transform:translateY(.35em) rotate(2deg);clip-path:inset(0 -12% 100% -12%)}to{opacity:1;transform:none;clip-path:inset(-30% -12% -40% -12%)}}
 @keyframes setPrint{from{opacity:0;transform:translate(5%,10%) rotate(7deg) scale(.91)}to{opacity:1;transform:none}}
 .play .hero h1>*:not(br){animation:liftWord .78s cubic-bezier(.22,1,.36,1) backwards;transform-origin:left}
@@ -392,27 +399,30 @@ nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
 .play .hero .actions{animation-delay:.34s}
 .play .print{transform:perspective(1250px) rotateX(var(--angleX,0deg)) rotateY(var(--angleY,0deg)) rotate(2deg);transition:transform .7s cubic-bezier(.2,.7,.25,1)}
 .play .wheel{transition:transform .55s ease-out}
-.journey{position:relative;display:grid;grid-template-columns:24% 52% 24%;align-items:end;pointer-events:none;max-width:1800px;margin:-8px auto 0;color:#996433}
+.journey{position:relative;display:grid;grid-template-columns:24% 52% 24%;align-items:end;pointer-events:none;max-width:1800px;margin:10px auto 0;color:#996433}
 .journey svg{width:100%;overflow:visible}
 .journey svg:nth-child(2){color:#846649}
 .journey svg:last-child{color:#326857}
 .flock{animation:glide 6s infinite alternate ease-in-out}
 @keyframes glide{to{transform:translate(16px,-9px)}}
 @media(max-width:1240px){
- .gallery .rail{justify-content:center;flex-direction:column-reverse;gap:16px}
+ .gallery .rail{justify-content:center;flex-direction:column;gap:18px}.gallery .rail>a{order:2}
  .gallery:before{bottom:24%}
  .journey{margin-top:12px}
 }
 @media(max-width:900px){
  .hero{padding-bottom:0;gap:25px}
- .tiranga{top:49%;left:68%;width:25%}
+ .mast{margin-bottom:8vw}
+ .tiranga{top:50%;left:68%;width:23.5%}
  .journey{margin-top:16px;grid-template-columns:27% 46% 27%}
  .journey svg:nth-child(2){align-self:center}
 }
 @media(max-width:550px){
  .hero{padding-top:30px}
  .hero .intro{margin:24px 0 17px}
- .tiranga{left:64%;width:27%;top:49%}
+ .mast{margin-bottom:max(38px,10vw)}
+ .tiranga{left:64%;width:26%;top:50%}
+ .hero{gap:34px}
  .journey{margin-top:10px;grid-template-columns:30% 40% 30%}
  .journey svg:nth-child(2){width:132%;margin-left:-16%}
  .journey path{stroke-width:2.4}
