@@ -181,3 +181,29 @@ if(film){
       film.scrollIntoView({block:'start',behavior:paused?'instant':'smooth'});
   }));
 }
+
+// Use a single active inline player for the Library introductions.
+let activePitch;
+function closePitch(){
+  if(!activePitch)return;
+  activePitch.parentElement.querySelector('iframe')?.remove();
+  activePitch.style.display='';
+  activePitch=null;
+}
+document.querySelectorAll('.pitch').forEach(link=>link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  closePitch();
+  if(film)film.src=film.src.replace('&autoplay=1','');
+  const player=document.createElement('iframe');
+  player.title=link.getAttribute('aria-label');
+  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.referrerPolicy='strict-origin-when-cross-origin';
+  player.allowFullscreen=true;
+  player.src='https://www.youtube-nocookie.com/embed/'+link.dataset.video+'?playsinline=1&rel=0&autoplay=1';
+  link.style.display='none';
+  link.after(player);
+  activePitch=link;
+  player.focus({preventScroll:true});
+}));
+document.querySelectorAll('.episode').forEach(link=>link.addEventListener('click',closePitch));
