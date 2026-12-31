@@ -183,3 +183,7 @@ html.paused::view-transition-new(root),html.paused::view-transition-old(root){an
 .album:hover,.album:focus-visible{transform:translateY(-5px);border-color:#ffbb72}
 .album:hover span:last-child{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.album:after{animation:none}}
+
+.album:nth-child(3){background:radial-gradient(circle at 97% 120%,#775dc4,transparent 54%),#212953}
+.album strong{font-size:clamp(30px,3.1vw,43px);overflow-wrap:anywhere}
+@media(min-width:1095px){.album{padding:clamp(24px,2vw,34px)}}
