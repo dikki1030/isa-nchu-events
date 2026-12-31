@@ -15,7 +15,7 @@ header,footer{border-bottom:1px solid var(--line)}
 .bar{min-height:88px}
 .brand,nav a,.btn,.text{font-weight:700;text-decoration:none}
 .brand{font-size:23px;letter-spacing:-1px;gap:10px}
-.brand img{width:46px}
+.brand img{width:62px;height:62px;border-radius:50%}
 nav{gap:clamp(18px,3vw,46px);font-size:15px}
 nav a{padding:10px 0}
 nav a:hover,nav [aria-current],.text:hover{color:var(--rust);text-decoration:underline}
@@ -85,7 +85,7 @@ header{position:relative;z-index:4}
 .utility,.deck,.deck a{display:flex;align-items:center;gap:14px}
 .motion{width:40px;height:40px;border-radius:50%;font-weight:bold}
 .motion:hover,.menu:hover{border-color:#ff9959}
-.brand img{animation:turn 16s linear infinite}
+@media(max-width:600px){.brand img{width:48px;height:48px}}
 .stage{position:relative;isolation:isolate;overflow:hidden;background:#091225}
 .scenery,.scenery:after,.scenery img,.sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scenery{z-index:-2}
