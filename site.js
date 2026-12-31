@@ -42,6 +42,9 @@ function advance(step){
   document.querySelector('#caption').textContent=slide.dataset.title;
   document.querySelectorAll('.album-link').forEach(a=>a.href=slide.dataset.url);
   if(viewer.open)syncViewer();
+  if(!paused)document.querySelector('#caption').animate([
+    {opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}
+  ],{duration:430,easing:'ease-out'});
   gallery.querySelector('.album-link').textContent=slide.dataset.url.includes('instagram.com')?'See post ↗':'View album ↗';
   schedule();
 }
@@ -106,22 +109,39 @@ document.addEventListener('visibilitychange',schedule);
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>advance(Number(b.dataset.step)));
 if(wheel){
   const stage=document.querySelector('.stage');
+  const print=stage.querySelector('.print');
   stage.onpointermove=e=>{
     if(paused||e.pointerType==='touch')return;
     const r=stage.getBoundingClientRect();
+    print.style.setProperty('--angleX',((.5-(e.clientY-r.top)/r.height)*7)+'deg');
+    print.style.setProperty('--angleY',(((e.clientX-r.left)/r.width-.5)*-9)+'deg');
     wheel.style.transform='perspective(850px) rotateX('+((.5-(e.clientY-r.top)/r.height)*22)+'deg) rotateY('+((e.clientX/r.width-.5)*26)+'deg)';
   };
-  stage.onpointerleave=()=>wheel.style.transform='';
+  stage.onpointerleave=()=>{
+    wheel.style.transform='';
+    print.style.removeProperty('--angleX');
+    print.style.removeProperty('--angleY');
+  };
 }
 const header=document.querySelector('header');
-function updateHeader(){header.classList.toggle('scrolled',scrollY>24)}
+let scrollFrame=0;
+function updateHeader(){
+  if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(()=>{
+    scrollFrame=0;
+    const distance=Math.max(1,root.scrollHeight-innerHeight);
+    header.classList.toggle('scrolled',scrollY>24);
+    header.style.setProperty('--read',Math.max(0,Math.min(1,scrollY/distance)));
+  });
+}
+window.addEventListener('resize',updateHeader);
 updateHeader();
 window.addEventListener('scroll',updateHeader,{passive:true});
 if('IntersectionObserver' in window){
   const io=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
     if(isIntersecting){target.classList.add('is-visible');io.unobserve(target)}
   }),{threshold:.08});
-  document.querySelectorAll('article,h2,.page h1,.album').forEach(el=>{
+  document.querySelectorAll('article,h2,.page h1,.album,.insta-strip a').forEach(el=>{
     el.dataset.reveal='';
     const peers=[...el.parentElement.children].filter(x=>x.tagName===el.tagName);
     el.style.setProperty('--delay',(peers.indexOf(el)%4)*80+'ms');
@@ -159,7 +179,7 @@ function startLights(){
   const tau=Math.PI*2;
   const colors=['#ffab42','#ffead1','#54efce','#ff6754'];
   let w,h,cx,cy,r,frame=0,last=0,clock=0,visible=true,theme=0;
-  const dust=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),v:9+Math.random()*34,s:.5+Math.random()*1.7}));
+  const dust=Array.from({length:14},()=>({x:Math.random(),y:Math.random(),v:9+Math.random()*34,s:.5+Math.random()*1.7}));
   let stars=[];
   function size(){
     const scale=Math.min(2,devicePixelRatio||1);
@@ -176,6 +196,7 @@ function startLights(){
     r=wheel.offsetWidth*.47;
   }
   function burst(){
+    size();
     theme=(theme+1)%3;
     wheel.dataset.theme=theme;
     if(paused)return;
@@ -191,6 +212,7 @@ function startLights(){
     ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,s,0,tau);ctx.fill();
   }
   function draw(now){
+    if(now-last<30){frame=requestAnimationFrame(draw);return}
     const dt=last?Math.min(.04,(now-last)/1000):0;
     last=now;clock+=dt;
     ctx.clearRect(0,0,w,h);
@@ -219,8 +241,10 @@ function startLights(){
   function sync(){
     cancelAnimationFrame(frame);last=0;
     if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,w,h);
   }
   size();sync();
+  stage.querySelector(".gallery").addEventListener("animationend",e=>{if(e.animationName==="setPrint")size()});
   if('ResizeObserver' in window)new ResizeObserver(size).observe(stage);
   else window.addEventListener('resize',size);
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage);
@@ -392,3 +416,17 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();findSite()}
 });
 finder.onclick=e=>{if(e.target===finder)finder.close()};
+
+document.querySelectorAll('.artwork').forEach(el=>{
+  const card=el.closest('article'),link=card?.querySelector('a[href]');
+  if(!link)return;
+  const cover=document.createElement('a');
+  cover.className='scene-link';cover.href=link.href;
+  cover.setAttribute('aria-label',link.textContent.trim());
+  if(link.target){cover.target=link.target;cover.rel='noopener'}
+  el.replaceWith(cover);cover.append(el);
+});
+document.querySelectorAll('.episode').forEach(link=>{
+  const play=link.lastElementChild;
+  play.innerHTML='<span class="meter"><i></i><i></i><i></i><i></i></span><span class="triangle">▶</span>';
+});
