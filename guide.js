@@ -25,7 +25,7 @@ const questions=[
  [
   "Arrival",
   "Where is orientation and what should I bring?",
-  "On 19 February, 2–4 pm, head to the International Conference Hall on the seventh floor of the library. Take the papers you received at registration, personal information form, a pen and the digital handbook.",
+  "Confirm the date with OIA before planning travel. The spring registration guide lists 19 February, 2–4 pm in the library’s seventh-floor International Conference Hall. The <a href='https://oia.nchu.edu.tw/images/File/04_Current_Student/4-1-International-Degree-and-Dual-Degree-Students/4-1-1-1-before-arrival-en/NCHU_Calendar_for_115-2.pdf'>academic calendar</a> lists degree orientation on 18 February. Check your latest welcome email. Take the papers you received at registration, personal information form, a pen and the digital handbook.",
   0
  ],
  [
@@ -91,7 +91,7 @@ const questions=[
  [
   "Courses",
   "When can I select classes as a first-year or graduate student?",
-  "First-year undergraduate selection opens 18 February at 10 am. The graduate window opens 22 February at 10 am. The spring PDF has an invalid February closing date. Confirm the cutoff with <a href=\"mailto:course@dragon.nchu.edu.tw\">the curriculum office</a> and check your course portal.",
+  "The <a href='https://oia.nchu.edu.tw/images/File/04_Current_Student/4-1-International-Degree-and-Dual-Degree-Students/4-1-1-1-before-arrival-en/NCHU_Calendar_for_115-2.pdf'>spring academic calendar</a> lists primary selection on 15–19 February for undergraduates and 15–17 February for graduates. Add/drop runs 22–26 February for undergraduates and 22–28 February for graduates. The new student schedule differs, especially for graduate students. Ask the <a href='mailto:course@dragon.nchu.edu.tw'>curriculum office</a> about your intake before 15 February and check the portal for your exact time.",
   -1
  ],
  [
