@@ -174,3 +174,12 @@ article:hover .art{filter:brightness(1.18)}
 @keyframes enter{from{opacity:.4;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){::view-transition-new(root),::view-transition-old(root){animation:none}}
 html.paused::view-transition-new(root),html.paused::view-transition-old(root){animation:none}
+
+.albums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:22px;margin:32px 0}
+.album{display:grid;gap:12px;padding:clamp(22px,3vw,40px);border-radius:22px;border:1px solid #ffffff29;text-decoration:none;background:radial-gradient(circle at 97% 120%,#de6028,transparent 54%),#55243d;position:relative;isolation:isolate;overflow:hidden;transition:transform .32s}
+.album:nth-child(2){background:radial-gradient(circle at 97% 120%,#109b86,transparent 54%),#133a49}
+.album strong{font-size:clamp(30px,3.8vw,55px);line-height:1.1;letter-spacing:-.055em}
+.album:after{content:"";position:absolute;width:220px;height:220px;right:-85px;bottom:-102px;border-radius:50%;background:repeating-conic-gradient(#fff4c769 0deg 2deg,transparent 2deg 12deg);mask-image:radial-gradient(transparent 32%,black 33% 44%,transparent 45% 49%,black 50%);z-index:-1;animation:turn 32s linear infinite}
+.album:hover,.album:focus-visible{transform:translateY(-5px);border-color:#ffbb72}
+.album:hover span:last-child{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.album:after{animation:none}}
