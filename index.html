@@ -1,107 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISA NCHU Home</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { margin: 0; padding: 0; text-align: center; font-family: 'Poppins', sans-serif; }
-        
-        /* HERO IMAGE */
-        .hero {
-            background: linear-gradient(rgba(0, 79, 159, 0.85), rgba(0, 79, 159, 0.65)), 
-                        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            /* Using Flexbox to center everything perfectly */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh; /* Full height of the box */
-            width: 100%;
-        }
-
-        h1 { 
-            font-size: 3rem; 
-            margin: 0 0 10px 0; 
-            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            line-height: 1.2;
-        }
-        
-        p { 
-            font-size: 1.3rem; 
-            margin: 0 0 40px 0; 
-            opacity: 0.95; 
-            font-weight: 300;
-        }
-
-        /* BUTTON CONTAINER */
-        .btn-group {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap; /* Wraps on small phone screens */
-            justify-content: center;
-        }
-
-        /* THE RELIABLE BUTTONS */
-        .btn {
-            display: inline-block;
-            padding: 15px 40px;
-            border-radius: 50px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        /* Gold Button Style */
-        .btn-gold {
-            background-color: #FFD700;
-            color: #004F9F;
-            border: 2px solid #FFD700;
-        }
-        .btn-gold:hover {
-            background-color: #ffe033;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.4);
-        }
-
-        /* Outline Button Style */
-        .btn-outline {
-            background-color: transparent;
-            color: white;
-            border: 2px solid white;
-        }
-        .btn-outline:hover {
-            background-color: white;
-            color: #004F9F;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.3);
-        }
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home | Indian Students Association · NCHU</title>
+<meta name="description" content="Indian Students Association at National Chung Hsing University, Taichung, Taiwan. Campus guidance, cultural events and student connections.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
 </head>
 <body>
-
-    <div class="hero">
-        <h1>Welcome to ISA NCHU</h1>
-        <p>Your home away from home.</p>
-
-        <div class="btn-group">
-            <a href="https://sites.google.com/view/indianstudentsassociationnchu/events" target="_blank" class="btn btn-gold">
-                Upcoming Events
-            </a>
-
-            <a href="https://sites.google.com/view/indianstudentsassociationnchu/contact-us" target="_blank" class="btn btn-outline">
-                Join Us
-            </a>
-        </div>
-    </div>
-
-</body>
-</html>
+<header><div class="bar wrap">
+<a class="brand" href="index.html"><img src="mark.svg" alt="">ISA NCHU</a>
+<button class="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="team.html">Team</a><a href="contact.html">Contact</a></nav>
+<a class="btn" href="contact.html">Join us <span aria-hidden="true">↗</span></a></div></header>
+<main><div class="hero wrap"><div><div class="label">Taichung · Taiwan</div><h1>Indian Students<br><em>Association</em></h1><p class="intro">A home away from home at National Chung Hsing University. Meet fellow students, find your way around campus and celebrate India’s festivals together.</p><div class="actions"><a class="btn" href="https://chat.whatsapp.com/J803eDKNnQ3K01yeIHb7fl">Join WhatsApp <span aria-hidden="true">↗</span></a><a class="text" href="#events">Explore events ↓</a></div></div>
+<figure aria-label="Campus gallery"><div class="frame"><div class="orbit"></div><img id="scene" src="wallpapers/nchu-lake.jpg" alt="NCHU Lake" fetchpriority="high"><img class="flower" style="width:25%;aspect-ratio:1;border-radius:50%;background:none" src="mark.svg" alt=""></div><figcaption class="row"><span id="caption" aria-live="polite">01 / 03 · NCHU Lake</span><span class="controls"><button data-step="-1" aria-label="Previous campus photo">←</button><button data-step="1" aria-label="Next campus photo">→</button></span></figcaption></figure></div>
+<section id="events"><div class="wrap"><div class="row"><div><div class="label">2026 highlights</div><h2>Life at <em>ISA</em></h2></div><a class="text" href="events.html">All events →</a></div><div class="grid">
+<article><svg class="art" aria-hidden="true" viewBox="0 0 400 210" fill="#ffdb82"><rect width="400" height="210" fill="#76263e"/>
+<g stroke="#ffdb82" fill="none" opacity=".45"><circle cx="200" cy="175" r="135"/><circle cx="200" cy="175" r="146"/><circle cx="200" cy="175" r="157"/><circle cx="200" cy="175" r="168"/><circle cx="200" cy="175" r="179"/></g>
+<path transform="translate(39 72) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(85 138) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(66 186) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(125 44) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(275 44) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(334 186) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(315 138) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(361 72) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/>
+<path d="M200 122Q151 103 203 32Q194 61 219 80Q239 110 200 122"/><ellipse cx="200" cy="179" rx="79" ry="5"/><path fill="#f98447" d="M111 118H289Q263 176 200 176Q137 176 111 118"/><path fill="none" stroke="#ffdb82" stroke-width="5" d="M117 124q14 24 28 0q14 24 28 0q14 24 28 0q14 24 28 0q14 24 28 0q14 24 26 0"/></svg><div class="label">13 November 2026</div><h3>Diwali</h3><p>The Festival of Lights filled the Small Auditorium with dance, music and traditional dress. Thanks to the performers, volunteers and NCHU’s Office of International Affairs for bringing the evening together.</p></article>
+<article><svg class="art" aria-hidden="true" viewBox="0 0 400 210" fill="#ffd487"><rect width="400" height="210" fill="#176357"/>
+<g stroke="#ffd487" fill="none" opacity=".45"><circle cx="200" cy="175" r="135"/><circle cx="200" cy="175" r="146"/><circle cx="200" cy="175" r="157"/><circle cx="200" cy="175" r="168"/><circle cx="200" cy="175" r="179"/></g>
+<path transform="translate(39 72) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(85 138) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(66 186) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(125 44) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(275 44) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(334 186) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(315 138) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(361 72) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/>
+<circle cx="200" cy="85" r="53"/><path fill="#99d2ac" d="M92 175V112L200 80L308 112V175Z"/><path fill="#176357" d="M118 175v-43h26v43h21v-54h70v54h21v-43h26v43"/><path d="M70 173h260v5H70z"/><path fill="#176357" d="M200 20l6 18 22 6-22 5-6 18-6-18-22-5 22-6Z"/></svg><div class="label">September 2026</div><h3>Welcome Party</h3><p>New students met returning students over refreshments and traded tips on dorm life, getting around campus and settling into Taichung.</p></article>
+<article><svg class="art" aria-hidden="true" viewBox="0 0 400 210" fill="#ffd89f"><rect width="400" height="210" fill="#263c66"/>
+<g stroke="#ffd89f" fill="none" opacity=".45"><circle cx="200" cy="175" r="135"/><circle cx="200" cy="175" r="146"/><circle cx="200" cy="175" r="157"/><circle cx="200" cy="175" r="168"/><circle cx="200" cy="175" r="179"/></g>
+<path transform="translate(39 72) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(85 138) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(66 186) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(125 44) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(275 44) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(334 186) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(315 138) scale(0.6)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/><path transform="translate(361 72) scale(1)" d="M0-13Q1 0 11 0Q0 2 0 13Q-1 0-11 0Q0-1 0-13"/>
+<g transform="translate(200 106)"><path transform="rotate(0)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(22.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(45)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(67.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(90)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(112.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(135)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(157.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(180)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(202.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(225)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(247.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(270)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(292.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(315)" fill="#ffd89f" d="M0-19Q-30-50 0-94Q30-50 0-19"/><path transform="rotate(337.5)" fill="#f17542" d="M0-19Q-30-50 0-94Q30-50 0-19"/><circle r="46" fill="#263c66"/><path d="M-10-20L23-28V12a13 10 0 1 1-6-9v-18l-21 6v29a13 10 0 1 1-6-9Z"/></g></svg><div class="label">24 April 2026</div><h3>Indian Night</h3><p>Indian Night brought students and faculty together for Indian food, dance performances and a live DJ.</p><a href="indian-night.jpg">View event poster ↗</a></article></div></div></section><section><div class="wrap"><div class="label">Student guide</div><h2>New to <em>Taichung?</em></h2>
+<details open><summary>How can I meet other students?</summary><p><a href="https://chat.whatsapp.com/J803eDKNnQ3K01yeIHb7fl">Join our WhatsApp group</a> and introduce yourself with your program and arrival month. Ask who’s nearby for a campus walk or a first lunch together.</p></details>
+<details><summary>What should I ask before moving in?</summary><p>Ask students in your dorm what to bring, where to buy bedding and how to get there with luggage. For official check-in instructions, use the information in your housing offer.</p></details>
+<details><summary>Who can help with university paperwork?</summary><p>Students can share their experience. For registration, residence documents or insurance requirements, check with the <a href="https://www.oia.nchu.edu.tw/">Office of International Affairs</a>. Keep passports and personal documents out of group chats.</p></details>
+<details><summary>Where can I find Indian groceries or meals?</summary><p>Tell the group which campus gate you live near and what you’re looking for. For vegetarian options or specific dietary needs, ask for the dish name in Chinese so you can check with the restaurant.</p></details></div></section></main>
+<section class="dark"><div class="wrap row"><div><div class="label">ISA NCHU</div><h2>Stay connected</h2></div><a class="btn" href="contact.html">Get in touch <span aria-hidden="true">↗</span></a></div></section>
+<footer><div class="wrap foot"><span>Indian Students Association · National Chung Hsing University</span><a href="mailto:nchu.indiansa@gmail.com">Email</a><a href="https://www.instagram.com/nchu_indians/">Instagram</a><a href="https://chat.whatsapp.com/J803eDKNnQ3K01yeIHb7fl">WhatsApp</a><a href="about.html#guide">Student guide</a></div></footer>
+</body></html>

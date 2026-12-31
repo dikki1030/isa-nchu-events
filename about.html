@@ -1,145 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About ISA NCHU</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
-    <style>
-        /* --- GLOBAL STYLES (Matching Home/Team Pages) --- */
-        :root {
-            --nchu-blue: #004F9F;
-            --nchu-gold: #FFD700;
-            --text-dark: #333;
-            --bg-light: #f4f7f6;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-
-        /* --- HEADER SECTION --- */
-        h1 {
-            color: var(--nchu-blue);
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-
-        .mission-text {
-            max-width: 800px;
-            margin: 0 auto 50px auto;
-            font-size: 1.1rem;
-            color: #555;
-        }
-
-        /* --- THREE PILLARS (GRID) --- */
-        .pillars-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .pillar-card {
-            background: #f9f9f9;
-            padding: 30px;
-            border-radius: 12px;
-            transition: transform 0.3s ease;
-            border-bottom: 4px solid var(--nchu-blue);
-        }
-
-        .pillar-card:hover {
-            transform: translateY(-5px);
-            background: white;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .icon-box {
-            font-size: 40px;
-            color: var(--nchu-blue);
-            margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .card-desc {
-            font-size: 0.95rem;
-            color: #666;
-        }
-
-        /* --- COMMITTEE SECTION --- */
-        .committee-section {
-            margin-top: 0px;  /* <--- CHANGED FROM 60px TO 0px */
-            background: var(--nchu-blue);
-            color: white;
-            padding: 40px;
-            border-radius: 15px;
-            max-width: 1000px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .committee-section h2 {
-            margin-bottom: 15px;
-            color: var(--nchu-gold);
-        }
-
-        .committee-section p {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About | Indian Students Association · NCHU</title>
+<meta name="description" content="Indian Students Association at National Chung Hsing University, Taichung, Taiwan. Campus guidance, cultural events and student connections.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
 </head>
 <body>
-
-    <h1>Who We Are</h1>
-    <p class="mission-text">
-        The Indian Students Association (ISA) at National Chung Hsing University is a home away from home. 
-        We are a student-run volunteer group dedicated to helping you survive and thrive in Taiwan.
-    </p>
-
-    <div class="pillars-container">
-        
-        <div class="pillar-card">
-            <div class="icon-box"><i class="fas fa-compass"></i></div>
-            <div class="card-title">New Student Guidance</div>
-            <p class="card-desc">
-                Confused about ARCs, SIM cards, or dorms? We help new students answer questions about life in <strong>Taichung</strong>, navigating the <strong>NCHU campus</strong>, and settling into Taiwan smoothly.
-            </p>
-        </div>
-
-        <div class="pillar-card">
-            <div class="icon-box"><i class="fas fa-music"></i></div>
-            <div class="card-title">Events & Festivals</div>
-            <p class="card-desc">
-                We celebrate major Indian festivals (like Diwali and Holi) and organize social gatherings. It's not just about study—we make sure you have fun and build memories.
-            </p>
-        </div>
-
-        <div class="pillar-card">
-            <div class="icon-box"><i class="fas fa-hands-helping"></i></div>
-            <div class="card-title">Community Support</div>
-            <p class="card-desc">
-                From finding vegetarian food options to academic advice from seniors, our committee works hard to solve the day-to-day challenges international students face.
-            </p>
-        </div>
-
-    </div>
-
-    <div class="committee-section">
-        <h2>We Are Here For You</h2>
-        <p>
-            Our committee consists of elected student representatives who volunteer their time to ensure the Indian community at NCHU is strong, united, and well-represented.
-        </p>
-    </div>
-
-</body>
-</html>
+<header><div class="bar wrap">
+<a class="brand" href="index.html"><img src="mark.svg" alt="">ISA NCHU</a>
+<button class="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav"><a href="index.html">Home</a><a href="about.html" aria-current="page">About</a><a href="events.html">Events</a><a href="team.html">Team</a><a href="contact.html">Contact</a></nav>
+<a class="btn" href="contact.html">Join us <span aria-hidden="true">↗</span></a></div></header>
+<main><div class="wrap page"><div class="label">About ISA</div><h1>Students helping <em>students</em></h1><p class="intro">We’re a volunteer association of Indian students at National Chung Hsing University. We help newcomers settle into Taiwan, connect students across departments and share Indian culture with the wider NCHU community.</p><div class="actions"><a class="btn" href="team.html">Meet the committee <span aria-hidden="true">↗</span></a><a href="events.html">Our events →</a></div></div><section id="guide"><div class="wrap"><div class="label">Student guide</div><h2>New to <em>Taichung?</em></h2>
+<details open><summary>How can I meet other students?</summary><p><a href="https://chat.whatsapp.com/J803eDKNnQ3K01yeIHb7fl">Join our WhatsApp group</a> and introduce yourself with your program and arrival month. Ask who’s nearby for a campus walk or a first lunch together.</p></details>
+<details><summary>What should I ask before moving in?</summary><p>Ask students in your dorm what to bring, where to buy bedding and how to get there with luggage. For official check-in instructions, use the information in your housing offer.</p></details>
+<details><summary>Who can help with university paperwork?</summary><p>Students can share their experience. For registration, residence documents or insurance requirements, check with the <a href="https://www.oia.nchu.edu.tw/">Office of International Affairs</a>. Keep passports and personal documents out of group chats.</p></details>
+<details><summary>Where can I find Indian groceries or meals?</summary><p>Tell the group which campus gate you live near and what you’re looking for. For vegetarian options or specific dietary needs, ask for the dish name in Chinese so you can check with the restaurant.</p></details></div></section><div class="wrap"><details><summary>Campus photography credits</summary><p>NCHU Campus · <a href="https://event.cw.com.tw/2019nchu/">NCHU Centennial / CommonWealth</a></p><p>NCHU Library · <a href="https://www.lib.nchu.edu.tw/upload/adven/2312201806200000001.jpg">NCHU Library</a></p><p>NCHU Lake · <a href="https://www.nchu.edu.tw/upfile/web/345f69bea6c3c0ae5856b450bcd3c04f9d1790c1.jpg">National Chung Hsing University</a></p></details></div></main>
+<section class="dark"><div class="wrap row"><div><div class="label">ISA NCHU</div><h2>Stay connected</h2></div><a class="btn" href="contact.html">Get in touch <span aria-hidden="true">↗</span></a></div></section>
+<footer><div class="wrap foot"><span>Indian Students Association · National Chung Hsing University</span><a href="mailto:nchu.indiansa@gmail.com">Email</a><a href="https://www.instagram.com/nchu_indians/">Instagram</a><a href="https://chat.whatsapp.com/J803eDKNnQ3K01yeIHb7fl">WhatsApp</a><a href="about.html#guide">Student guide</a></div></footer>
+</body></html>
