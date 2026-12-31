@@ -13,13 +13,56 @@ function loadPhoto(img,id,size,fail){
   img.onerror=()=>{img.onerror=fail;img.src='https://drive.google.com/thumbnail?id='+id+'&sz=w'+size};
   img.src=preview(id,size);
 }
+
+const playShow=roll.querySelector('.start-show'),toggleShow=big.querySelector('.showbar button');
+const statusText=big.querySelector('[role=status]'),meterLine=big.querySelector('.showbar i');
+let playing=false,ready=false,advanceTimer,loadTimer,requestNo=0;
+playShow.hidden=false;
+function clockShow(){
+  clearTimeout(advanceTimer);
+  toggleShow.textContent=playing?'Ⅱ Pause':'▶ Play';
+  meterLine.getAnimations().forEach(a=>a.cancel());
+  picture.getAnimations().forEach(a=>a.cancel());
+  if(!playing||!ready||!big.open||document.hidden)return;
+  if(!paused){
+    meterLine.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],5000);
+    picture.animate([{scale:1},{scale:1.045}],{duration:5200,fill:'forwards'});
+  }
+  advanceTimer=setTimeout(()=>showImage(index+1),5000);
+}
+playShow.onclick=()=>{playing=true;showImage(0)};
+toggleShow.onclick=()=>{playing=!playing;clockShow()};
+big.onclose=()=>{requestNo++;clearTimeout(loadTimer);playing=ready=false;clockShow()};
+document.addEventListener('visibilitychange',clockShow);
+document.addEventListener('motionchange',()=>{if(paused)playing=false;clockShow()});
 function showImage(i){
   index=(i+photos.length)%photos.length;
-  const {id,label}=photos[index];
+  const {id,label}=photos[index],ticket=++requestNo;
+  const incoming=new Image();
+  ready=false;clockShow();clearTimeout(loadTimer);
+  if(!big.open){picture.hidden=true;big.showModal()}
+  statusText.textContent='Loading photo…';
+  big.querySelector('output').textContent=(index+1)+' / '+photos.length;
   source.href=original(id);source.textContent=label+' · Open in Drive ↗';
-  picture.hidden=false;picture.alt=label;
-  loadPhoto(picture,id,1600,()=>{picture.hidden=true});
-  if(!big.open)big.showModal();
+  function finish(ok){
+    if(ticket!==requestNo||!big.open||ready)return;
+    clearTimeout(loadTimer);
+    if(ok){
+      if(!paused&&!picture.hidden){
+        const last=picture.cloneNode();
+        last.className='previous-print';last.alt='';
+        picture.after(last);
+        last.animate([{opacity:1},{opacity:0}],550).onfinish=()=>last.remove();
+      }
+      picture.referrerPolicy='no-referrer';picture.src=incoming.src;picture.alt=label;
+    }
+    picture.hidden=!ok;
+    statusText.textContent=ok?'':'Preview unavailable. Open the photo in Drive.';
+    ready=true;clockShow();
+  }
+  incoming.onload=()=>finish(true);
+  loadTimer=setTimeout(()=>finish(false),15000);
+  loadPhoto(incoming,id,1600,()=>finish(false));
 }
 function paint(){
   grid.replaceChildren();
@@ -28,6 +71,7 @@ function paint(){
     const b=document.createElement('button'),img=new Image(),s=document.createElement('span');
     img.loading='lazy';img.alt='';s.textContent=label;
     b.onclick=()=>showImage(start+i);b.append(img,s);grid.append(b);
+    if(!paused)b.animate([{opacity:0,transform:'translateY(22px) rotate(2deg)'},{opacity:1,transform:'none'}],{duration:420,delay:Math.min(i,10)*45,fill:'backwards'});
     loadPhoto(img,id,i?520:930,()=>{b.className='failed';b.onclick=()=>window.open(original(id),'_blank','noopener')});
   });
   prev.disabled=!page;next.disabled=start+pageSize>=photos.length;
