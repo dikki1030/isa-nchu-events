@@ -17,16 +17,19 @@ const control=document.querySelector('.motion');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches;
 try{paused=JSON.parse(localStorage.getItem('isaPaused'))??paused}catch{}
+if(reduced.matches)paused=true;
+reduced.addEventListener('change',e=>{if(e.matches){paused=true;motion()}});
 const wheel=document.querySelector('.wheel');
 const gallery=document.querySelector('.gallery');
 const viewer=document.querySelector('.viewer');
 const slides=[...document.querySelectorAll('.enlarge img')];
 const thumbs=[...document.querySelectorAll('.thumb')];
-let current=0,timer;
+let current=0;
 function schedule(){
-  clearTimeout(timer);
-  if(gallery&&!paused&&!document.hidden&&!viewer.open&&!gallery.matches(':focus-within,:hover'))
-    timer=setTimeout(()=>advance(1),7500);
+  if(!gallery)return;
+  gallery.classList.toggle('hold',paused||document.hidden||viewer.open||
+    (matchMedia('(hover:hover)').matches&&gallery.matches(':hover'))||
+    !!gallery.querySelector(':focus-visible'));
 }
 function advance(step){
   current=(current+step+slides.length)%slides.length;
@@ -39,9 +42,7 @@ function advance(step){
   document.querySelector('#caption').textContent=slide.dataset.title;
   document.querySelectorAll('.album-link').forEach(a=>a.href=slide.dataset.url);
   if(viewer.open)syncViewer();
-  if(!paused)gallery.querySelector('.print').animate([
-    {transform:'rotate(2deg)'},{transform:'rotate('+(-3*Math.sign(step))+'deg) translateY(-12px)'},{transform:'rotate(2deg)'}
-  ],{duration:520,easing:'ease-out'});
+  gallery.querySelector('.album-link').textContent=slide.dataset.url.includes('instagram.com')?'See post ↗':'View album ↗';
   schedule();
 }
 function syncViewer(){
@@ -51,7 +52,12 @@ function syncViewer(){
 }
 if(gallery){
   const open=gallery.querySelector('.enlarge');
-  thumbs.forEach((btn,i)=>btn.onclick=()=>advance(i-current));
+  thumbs.forEach((btn,i)=>{
+    btn.onclick=()=>advance(i-current);
+    btn.addEventListener('animationend',e=>{
+      if(e.animationName==='progress'&&i===current)advance(1);
+    });
+  });
   for(const name of ['mouseenter','mouseleave','focusin','focusout'])
     gallery.addEventListener(name,()=>requestAnimationFrame(schedule));
   open.onclick=()=>{syncViewer();viewer.showModal();schedule()};
@@ -107,12 +113,33 @@ if(wheel){
   };
   stage.onpointerleave=()=>wheel.style.transform='';
 }
+const header=document.querySelector('header');
+function updateHeader(){header.classList.toggle('scrolled',scrollY>24)}
+updateHeader();
+window.addEventListener('scroll',updateHeader,{passive:true});
 if('IntersectionObserver' in window){
-  const io=new IntersectionObserver(entries=>entries.forEach(e=>{
-    if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}
-  }));
-  document.querySelectorAll('article,details,h2,.page h1').forEach(e=>io.observe(e));
+  const io=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+    if(isIntersecting){target.classList.add('is-visible');io.unobserve(target)}
+  }),{threshold:.08});
+  document.querySelectorAll('article,h2,.page h1,.album').forEach(el=>{
+    el.dataset.reveal='';
+    const peers=[...el.parentElement.children].filter(x=>x.tagName===el.tagName);
+    el.style.setProperty('--delay',(peers.indexOf(el)%4)*80+'ms');
+    io.observe(el);
+  });
 }
+document.querySelectorAll('details').forEach((d,i)=>{
+  const item=document.createElement('div'),button=document.createElement('button'),body=document.createElement('div'),inside=document.createElement('div');
+  item.className='faq-item';button.textContent=d.querySelector('summary').textContent;
+  body.className='faq-body';body.id='answer-'+i;
+  button.setAttribute('aria-controls',body.id);
+  inside.append(...[...d.children].slice(1));body.append(inside);item.append(button,body);
+  function expand(on){
+    button.setAttribute('aria-expanded',on);body.inert=!on;item.dataset.open=on;
+  }
+  expand(d.open);button.onclick=()=>expand(item.dataset.open!=='true');
+  d.replaceWith(item);
+});
 // Follow the pointer only on the illustrated event cards.
 document.querySelectorAll('.art').forEach(art=>{
   art.onpointermove=e=>{
@@ -208,7 +235,7 @@ if(film){
   list.forEach(link=>link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
     event.preventDefault();
-    if(!link.hasAttribute('aria-current')){
+    if(!link.hasAttribute('aria-current')||!film.src.includes('autoplay=1')){
       list.forEach(item=>item.removeAttribute('aria-current'));
       link.setAttribute('aria-current','true');
       film.title=link.querySelector('b').textContent;
@@ -217,7 +244,7 @@ if(film){
       document.querySelector('#original').href=link.href;
       film.src='https://www.youtube-nocookie.com/embed/'+link.dataset.id+'?playsinline=1&rel=0&autoplay=1';
     }
-    if(film.getBoundingClientRect().top<0||innerWidth<=900)
+    if(film.getBoundingClientRect().top<header.offsetHeight||innerWidth<=900)
       film.scrollIntoView({block:'start',behavior:paused?'instant':'smooth'});
   }));
 }
@@ -293,10 +320,19 @@ if(one('.prompt-card')){
   one('.back-q').onclick=()=>changeQuestion(-1);
   one('.shuffle').onclick=()=>changeQuestion(1);
   function changeQuestion(delta){
+    const q=one('.question'),count=one('.count');
+    const outgoing=q.cloneNode(true);
     qi=(qi+delta+questions.length)%questions.length;
-    one('.question').textContent=questions[qi][0];
-    one('.count').textContent='0'+(qi+1)+' / 08';
-    if(!paused)one('.prompt-card').animate([{transform:'rotateY(0)'},{transform:'perspective(700px) rotateY(-14deg) translateY(-8px)'},{transform:'rotateY(0)'}],{duration:390});
+    q.textContent=questions[qi][0];
+    count.textContent=String(qi+1).padStart(2,'0')+' / '+String(questions.length).padStart(2,'0');
+    if(paused)return;
+    outgoing.removeAttribute('aria-live');outgoing.setAttribute('aria-hidden','true');
+    outgoing.classList.add('leaving');q.after(outgoing);
+    outgoing.animate([{opacity:1},{opacity:0,transform:'translateX('+(-delta*28)+'px)'}],{duration:175,fill:'forwards'}).onfinish=()=>outgoing.remove();
+    for(const el of [q,count]){
+      el.getAnimations().forEach(a=>a.cancel());
+      el.animate([{opacity:0,transform:el===q?'translateX('+(delta*30)+'px)':'translateY(9px)'},{opacity:1,transform:'none'}],{duration:300,delay:125,fill:'backwards',easing:'ease-out'});
+    }
   };
   one('.topic-link').onclick=()=>{
     const [,view,n]=questions[qi];
@@ -320,7 +356,7 @@ if(yearButtons.length){year('2026');route();window.addEventListener('hashchange'
 const finder=one('#finder'),input=one('#finder input'),results=one('.results');
 const directory=[
  ['Library conversations','library.html','Language Mix · ChatSphere'],
- ['Event photos','events.html#photos','Diwali · Welcome Party · Anniversary · Google Drive'],
+ ['Event photos','events.html#roll','Diwali · Welcome Party · Anniversary · Google Drive'],
  ['Student videos','index.html#videos','Anand · Living in Taichung · YouTube'],
  ['Meet the committee','team.html','Lokeshwaran · Falak · Madhan'],
  ['Student guide','about.html#guide','Dorms · groceries · paperwork'],
