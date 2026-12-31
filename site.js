@@ -46,6 +46,7 @@ function motion(){
   control.setAttribute('aria-label',control.title);
   if(wheel&&paused)wheel.style.transform='';
   schedule();
+  document.dispatchEvent(new Event("motionchange"));
 }
 control.onclick=()=>{
   paused=!paused;
@@ -69,4 +70,94 @@ if('IntersectionObserver' in window){
     if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}
   }));
   document.querySelectorAll('article,details,h2,.page h1').forEach(e=>io.observe(e));
+}
+// Follow the pointer only on the illustrated event cards.
+document.querySelectorAll('.art').forEach(art=>{
+  art.onpointermove=e=>{
+    if(paused||e.pointerType!=='mouse')return;
+    const box=art.getBoundingClientRect();
+    art.style.setProperty('--rx',(0.5-(e.clientY-box.top)/box.height)*18+'deg');
+    art.style.setProperty('--ry',((e.clientX-box.left)/box.width-0.5)*18+'deg');
+  };
+  art.onpointerleave=()=>{art.style.removeProperty('--rx');art.style.removeProperty('--ry')};
+});
+
+if(wheel) startLights();
+function startLights(){
+  const canvas=document.querySelector('.lights');
+  const ctx=canvas.getContext('2d');
+  const stage=canvas.parentElement;
+  const tau=Math.PI*2;
+  const colors=['#ffab42','#ffead1','#54efce','#ff6754'];
+  let w,h,cx,cy,r,frame=0,last=0,clock=0,visible=true,theme=0;
+  const dust=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),v:9+Math.random()*34,s:.5+Math.random()*1.7}));
+  let stars=[];
+  function size(){
+    const scale=Math.min(2,devicePixelRatio||1);
+    w=stage.clientWidth;h=stage.clientHeight;
+    canvas.width=w*scale;canvas.height=h*scale;
+    canvas.style.width=w+'px';canvas.style.height=h+'px';
+    ctx.setTransform(scale,0,0,scale,0,0);
+    cx=wheel.offsetLeft+wheel.offsetWidth/2;
+    cy=wheel.offsetTop+wheel.offsetHeight/2;
+    if(wheel.offsetParent!==stage){
+      const a=stage.getBoundingClientRect(),b=wheel.getBoundingClientRect();
+      cx=b.left+b.width/2-a.left;cy=b.top+b.height/2-a.top;
+    }
+    r=wheel.offsetWidth*.47;
+  }
+  function burst(){
+    theme=(theme+1)%3;
+    wheel.dataset.theme=theme;
+    if(paused)return;
+    const speed=Math.max(160,r*1.9);
+    for(let j=0;j<108;j++){
+      const a=tau*j/108,v=speed*(.37+.63*Math.random());
+      stars.push({x:cx,y:cy,u:v*Math.cos(a),v:v*Math.sin(a),life:1,color:colors[j%4]});
+    }
+    stars=stars.slice(-216);
+  }
+  wheel.addEventListener('click',burst);
+  function dot(x,y,s,color,a){
+    ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,s,0,tau);ctx.fill();
+  }
+  function draw(now){
+    const dt=last?Math.min(.04,(now-last)/1000):0;
+    last=now;clock+=dt;
+    ctx.clearRect(0,0,w,h);
+    for(const p of dust){
+      const y=(p.y*h-clock*p.v%h+h)%h,x=p.x*w+14*Math.sin(clock+p.y*20);
+      dot(x,y,p.s*3,colors[0],.11);dot(x,y,p.s,colors[1],.68);
+    }
+    for(let k=0;k<3;k++){
+      for(let j=0;j<38;j++){
+        const a=tau*k/3+clock*.82-j*.013,q=1-j/38;
+        const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+        dot(x,y,3.4*q,colors[k],q*.92);
+        if(!j){dot(x,y,12,colors[k],.2);dot(x,y,4,'#fff',1)}
+      }
+    }
+    stars=stars.filter(p=>{
+      p.life-=dt*.78;if(p.life<=0)return false;
+      const drag=Math.exp(-1.35*dt);
+      p.u*=drag;p.v=p.v*drag+dt*140;
+      ctx.globalAlpha=p.life;ctx.strokeStyle=p.color;ctx.lineWidth=2*p.life;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);p.x+=p.u*dt;p.y+=p.v*dt;ctx.lineTo(p.x+p.u*.025,p.y+p.v*.025);ctx.stroke();
+      dot(p.x,p.y,2*p.life,p.color,p.life);return true;
+    });
+    frame=requestAnimationFrame(draw);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);last=0;
+    if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(draw);
+  }
+  size();sync();
+  if('ResizeObserver' in window)new ResizeObserver(size).observe(stage);
+  else window.addEventListener('resize',size);
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage);
+  document.addEventListener('motionchange',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('scroll',()=>{
+    if(visible&&!paused)stage.style.setProperty('--depth',Math.min(h*.065,scrollY*.12)+'px');
+  },{passive:true});
 }
