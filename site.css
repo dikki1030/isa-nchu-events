@@ -16,7 +16,7 @@ header,footer{border-bottom:1px solid var(--line)}
 .brand,nav a,.btn,.text{font-weight:700;text-decoration:none}
 .brand{font-size:23px;letter-spacing:-1px;gap:10px}
 .brand img{width:62px;height:62px;border-radius:50%}
-nav{gap:clamp(18px,3vw,46px);font-size:15px}
+nav{gap:clamp(14px,2.25vw,34px);font-size:15px}
 nav a{padding:10px 0}
 nav a:hover,nav [aria-current],.text:hover{color:var(--rust);text-decoration:underline}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:14px 23px;border-radius:50px;background:var(--ink);color:white;font-size:16px}
@@ -155,7 +155,7 @@ article:hover .art{filter:brightness(1.18)}
 .paused .show,.paused .copy{animation:none}
 @media(prefers-reduced-motion:reduce){html:not(.play) *,html:not(.play) *:before{animation:none!important;transition:none!important}}
 
-@media(min-width:901px) and (max-width:1100px){nav{gap:16px}.bar{gap:8px}.bar .btn{padding:12px 15px}}
+@media(min-width:901px) and (max-width:1100px){nav{gap:12px;font-size:14px}.bar{gap:8px}.bar .btn{padding:12px 15px}}
 @media(max-width:900px){.wheel{right:-12%}.copy .actions{text-shadow:none}}@media(max-width:600px){.wheel{right:-22%;opacity:.65}.copy h1{font-size:12.5vw}.hero .intro{text-shadow:0 2px 5px #080f21}.utility{gap:8px}}
 .lights{position:absolute;inset:0;pointer-events:none;z-index:2}
 .wheel{display:block;position:relative;cursor:pointer;padding:0;border:none;border-radius:50%;touch-action:manipulation}
@@ -187,3 +187,24 @@ html.paused::view-transition-new(root),html.paused::view-transition-old(root){an
 .album:nth-child(3){background:radial-gradient(circle at 97% 120%,#775dc4,transparent 54%),#212953}
 .album strong{font-size:clamp(30px,3.1vw,43px);overflow-wrap:anywhere}
 @media(min-width:1095px){.album{padding:clamp(24px,2vw,34px)}}
+
+#videos{background:radial-gradient(ellipse at 15% 85%,#193a45,transparent 65%),#090f20}
+.cinema{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(350px,1fr);gap:clamp(20px,3vw,48px);margin:32px 0}
+#film{display:block;width:100%;aspect-ratio:16/9;border:none;border-radius:18px;background:#03060c;scroll-margin-top:18px}
+.screen h3{margin:23px 0 9px}
+.screen p{max-width:65ch}
+.screen .text{display:inline-block;margin-top:14px;color:#ffbb83}
+.playlist{display:grid;align-content:start;gap:6px}
+.episode{display:grid;grid-template-columns:clamp(85px,8vw,112px) 1fr auto;gap:14px;align-items:center;text-decoration:none;border-radius:12px;padding:11px;border:1px solid transparent;transition:background .25s,transform .25s}
+.episode img{border-radius:6px;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#18223b}
+.episode small,.episode b{display:block;line-height:1.3}
+.episode small{font-size:12px;color:#95e2ce;margin-bottom:5px}
+.episode span:last-child{font-size:13px;color:#ffad72}
+.episode:hover{background:#ffffff10;transform:translateY(-2px)}
+.episode[aria-current]{border-color:#ff9959;background:#ff99591a}
+.sources{display:flex;gap:16px 32px;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--line);padding-top:24px}
+.dispatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 52px;margin-top:34px}
+.dispatches article{border-top:1px solid var(--line)}
+.dispatches h3 a{text-decoration:none}
+.dispatches a:hover,.sources a:hover{color:#ffae74}
+@media(max-width:900px){.cinema,.dispatches{grid-template-columns:1fr}.playlist{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}.episode{font-size:15px;gap:10px;padding:9px}#film{min-height:200px}}

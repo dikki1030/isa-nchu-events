@@ -161,3 +161,23 @@ function startLights(){
     if(visible&&!paused)stage.style.setProperty('--depth',Math.min(h*.065,scrollY*.12)+'px');
   },{passive:true});
 }
+
+const film=document.querySelector('#film');
+if(film){
+  const list=document.querySelectorAll('.episode');
+  list.forEach(link=>link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();
+    if(!link.hasAttribute('aria-current')){
+      list.forEach(item=>item.removeAttribute('aria-current'));
+      link.setAttribute('aria-current','true');
+      film.title=link.querySelector('b').textContent;
+      document.querySelector('#film-name').textContent=film.title;
+      document.querySelector('#film-info').textContent=link.dataset.info;
+      document.querySelector('#original').href=link.href;
+      film.src='https://www.youtube-nocookie.com/embed/'+link.dataset.id+'?playsinline=1&rel=0&autoplay=1';
+    }
+    if(film.getBoundingClientRect().top<0||innerWidth<=900)
+      film.scrollIntoView({block:'start',behavior:paused?'instant':'smooth'});
+  }));
+}
