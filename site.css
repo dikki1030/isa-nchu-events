@@ -101,7 +101,7 @@ em{font-weight:400}
 .hero .label{color:#93f5d7}
 .wheel{width:112%;margin-left:-6%;filter:drop-shadow(0 0 22px #f97b363d);transition:transform .4s ease-out}
 .rangoli{display:block;width:100%;animation:breathe 4s ease-in-out infinite alternate}
-.spin,.reverse{transform-origin:center;animation:turn 38s linear infinite}
+.spin,.reverse{transform-box:fill-box;transform-origin:50% 50%;animation:turn 38s linear infinite}
 .reverse{animation-duration:26s;animation-direction:reverse}
 .wheel:hover .rangoli{filter:brightness(1.2)}
 .sparks{z-index:-1}
