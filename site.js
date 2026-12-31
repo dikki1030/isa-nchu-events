@@ -207,3 +207,110 @@ document.querySelectorAll('.pitch').forEach(link=>link.addEventListener('click',
   player.focus({preventScroll:true});
 }));
 document.querySelectorAll('.episode').forEach(link=>link.addEventListener('click',closePitch));
+
+const questions=[
+  ['Which festival would you take a friend to, and what would you share first?','mix',0],
+  ['What would you plant in a quiet corner of campus to help people unwind?','chat',0],
+  ['Which daily habit surprised you most when you moved to Taiwan?','mix',2],
+  ['When has a change in perspective changed what you found beautiful?','proposals',0],
+  ['What helps you switch off after a day online?','proposals',1],
+  ['What do you do outside class that makes you feel at home?','proposals',2],
+  ['What can a teacher teach you that an AI tool cannot?','proposals',3],
+  ['How does your body tell you that you need a break?','mix',1]
+];
+const one=s=>document.querySelector(s);
+const all=s=>Array.from(document.querySelectorAll(s));
+function reveal(el){
+  if(!el)return;
+  el.scrollIntoView({behavior:paused?'instant':'smooth',block:'center'});
+  if(!paused)el.animate([{boxShadow:'0 0 0 3px #ffac6d'},{boxShadow:'0 0 0 3px transparent'}],{duration:1500});
+}
+const yearButtons=all('[data-year]');
+function year(y){
+  yearButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.year===y)));
+  all('.term').forEach(t=>t.hidden=t.dataset.term!==y);
+}
+function showView(id){
+  if(!one('#programmes'))return;
+  closePitch();
+  all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(id===b.dataset.view)));
+  one('.host-record').hidden=!['all','mix'].includes(id);
+  one('.garden').hidden=!['all','chat'].includes(id);
+  one('.lib-split').hidden=id==='proposals';
+  one('.lib-split').classList.toggle('single',id!=='all');
+  one('#history').hidden=!['all','chat'].includes(id);
+  one('#proposals').hidden=!['all','proposals'].includes(id);
+}
+yearButtons.forEach(b=>b.onclick=()=>year(b.dataset.year));
+all('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function explore(view,n){
+  showView(view);
+  const el=view==='mix'?all('.session')[n]:view==='chat'?one('.garden'):all('.pitches article')[n];
+  reveal(el);
+}
+let qi=0;
+if(one('.prompt-card')){
+  one('.shuffle').onclick=()=>{
+    qi=(qi+1)%questions.length;
+    one('.question').textContent=questions[qi][0];
+    one('.count').textContent='0'+(qi+1)+' / 08';
+    if(!paused)one('.prompt-card').animate([{transform:'rotateY(0)'},{transform:'perspective(700px) rotateY(-14deg) translateY(-8px)'},{transform:'rotateY(0)'}],{duration:390});
+  };
+  one('.topic-link').onclick=()=>{
+    const [,view,n]=questions[qi];
+    if(!one('#programmes'))location.href='library.html#'+view+'-'+n;
+    else explore(view,n);
+  };
+}
+function route(){
+  if(!one('#programmes'))return;
+  const key=location.hash.slice(1);
+  if(/^year-202[456]$/.test(key)){
+    showView('chat');year(key.slice(-4));reveal(one('#history'));
+  }else if(/^(mix|chat|proposals)-[0-3]$/.test(key)){
+    const [v,n]=key.split('-');explore(v,+n);
+  }else if(['history','proposals','programmes'].includes(key)){
+    showView(key==='history'?'chat':key==='programmes'?'all':'proposals');
+    one('#'+key).scrollIntoView();
+  }
+}
+if(yearButtons.length){year('2026');route();window.addEventListener('hashchange',route)}
+const finder=one('#finder'),input=one('#finder input'),results=one('.results');
+const directory=[
+ ['Library conversations','library.html','Language Mix · ChatSphere'],
+ ['Event photos','events.html#photos','Diwali · Welcome Party · Anniversary · Google Drive'],
+ ['Student videos','index.html#videos','Anand · Living in Taichung · YouTube'],
+ ['Meet the committee','team.html','Lokeshwaran · Falak · Madhan'],
+ ['Student guide','about.html#guide','Dorms · groceries · paperwork'],
+ ['Connect with ISA','contact.html','WhatsApp · Instagram · email'],
+ ['India on campus','index.html#india','Dance · Diwali · Chapati'],
+ ['Festivals and food','library.html#mix-0','Riya · Language Mix 2025'],
+ ['Mind, body and behaviour','library.html#mix-1','Riya · Language Mix 2026'],
+ ['India and Taiwan','library.html#mix-2','Sai Dheeraj · Language Mix 2026'],
+ ['Green Minds','library.html#chat-0','Sonali · ChatSphere Spring 2026'],
+ ['Crossroads','library.html#proposals-0','Riya Tripathi · proposal video'],
+ ['Mindful Bytes','library.html#proposals-1','Shweta Rani · proposal video'],
+ ['Beyond the Classroom','library.html#proposals-2','Talla Sasi Teja · proposal'],
+ ['AI Life','library.html#proposals-3','Muntha Sai Dheeraj · proposal video'],
+ ...[["Fall 2026","The Human Thread","Vu Duc Tac (Brandon)","Earth Sync Investigators","Selena Meidi Mulyono"],["Spring 2026","Healthy Circle","Sankar","Green Minds","Sonali"],["Fall 2025","The Innovators","Wilbert","EcoMind","Giang"],["Spring 2025","Mind Matters","Shi-Shyan","BrainStormers","Wilbert"],["Fall 2024","Thrift Shift","Siilen","KAALAMAN","Frank"],["Spring 2024","Global Bites","孟思蘭","Sharing Yourself","楊智富"]].map(([term,...names])=>['ChatSphere · '+term,'library.html#year-'+term.slice(-4),names.join(' · ')])
+];
+function matches(){
+  results.replaceChildren();
+  const words=input.value.toLowerCase().trim().split(/\s+/);
+  for(const [title,url,sub] of directory){
+    if(!words.every(w=>(title+' '+sub).toLowerCase().includes(w)))continue;
+    const a=document.createElement('a'),label=document.createElement('small');
+    a.href=url;a.textContent=title;label.textContent=sub;a.append(label);
+    a.onclick=()=>{finder.close();if(a.href===location.href)route()};
+    results.append(a);
+  }
+  if(!results.children.length)results.textContent='No matches. Try a host, year or event.';
+}
+function findSite(){toggle(false);input.value='';matches();finder.showModal();input.focus()}
+one('.lookup').onclick=findSite;
+input.oninput=matches;
+input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click()}};
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();findSite()}
+});
+finder.onclick=e=>{if(e.target===finder)finder.close()};
