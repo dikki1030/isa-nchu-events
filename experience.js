@@ -49,8 +49,7 @@
     menuPanel.showModal();menuButton.setAttribute('aria-expanded','true');
     schedule();
   };
-  menuButton.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">'+
-    Array.from({length:9},(_,i)=>'<circle cx="'+(5+i%3*7)+'" cy="'+(5+Math.floor(i/3)*7)+'" r="2"/>').join('')+'</svg>';
+  menuButton.innerHTML=$('.atlas-head button',menuPanel).innerHTML='<i></i><i></i>';
   menuButton.title='Explore ISA';
   menuPanel.onclose=()=>{menuButton.setAttribute('aria-expanded','false');schedule()};
   $('.atlas-head button',menuPanel).onclick=()=>menuPanel.close();

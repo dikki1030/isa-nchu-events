@@ -157,6 +157,7 @@
     ctx.beginPath();ctx.ellipse(0,0,337,302,0,0,pi*2);ctx.strokeStyle=night?'#ffb26e70':'#a8492666';ctx.lineWidth=1.4;ctx.stroke();
     circle(Math.cos(nowT*.32)*337,Math.sin(nowT*.32)*302,5,'#ff9e48');ctx.restore();
   }
+  let landed=false;
   function frame(now){
     raf=requestAnimationFrame(frame);
     if(now-last<33)return;
@@ -164,6 +165,9 @@
     if(!stopped&&!drag&&!manual&&nowT-start>=7&&!controls.matches(':hover')&&!connection.matches(':hover')&&!schedule.matches(':hover,:focus')){
       showAirport(cities[(cities.indexOf(origin)+1)%cities.length]);
     }
+    const atAirport=(nowT-start)%7>=6.6;
+    if(atAirport&&!landed)document.dispatchEvent(new Event('isa-landed'));
+    landed=atAirport;
     render();
   }
   function sync(){
