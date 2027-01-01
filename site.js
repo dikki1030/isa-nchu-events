@@ -468,14 +468,16 @@ if(one('.prompt-card')){
   };
   one('.topic-link').onclick=()=>{
     const [,view,n]=questions[qi];
-    if(!one('#programmes'))location.href='library.html#'+view+'-'+n;
+    if(!one('#programmes'))location.href='blog.html#'+view+'-'+n;
     else explore(view,n);
   };
 }
 function route(){
   if(!one('#programmes'))return;
   const key=location.hash.slice(1);
-  if(/^year-202[456]$/.test(key)){
+  if(key==='spring-groups'){
+    showView('chat');year('2026');reveal(one('#spring-groups'));
+  }else if(/^year-202[456]$/.test(key)){
     showView('chat');year(key.slice(-4));reveal(one('#history'));
   }else if(/^(mix|chat|proposals)-[0-3]$/.test(key)){
     const [v,n]=key.split('-');explore(v,+n);
@@ -487,22 +489,24 @@ function route(){
 if(yearButtons.length){year('2026');route();window.addEventListener('hashchange',route)}
 const finder=one('#finder'),input=one('#finder input'),results=one('.results');
 const directory=[
- ['Library conversations','library.html','Language Mix · ChatSphere'],
+ ['Blog · Indians at NCHU','blog.html','Student stories · Library · Language Mix · ChatSphere'],
+ ['Healthy Circle and Green Minds','blog.html#spring-groups','Sankar · Sonali · Spring 2026'],
+ ['Student stories','blog.html#stories','Riya · Sonali · Sankar · Sai Dheeraj'],
  ['Event photos','events.html#roll','Diwali · Welcome Party · Anniversary · Google Drive'],
  ['Student videos','index.html#videos','Anand · Living in Taichung · YouTube'],
  ['Meet the committee','team.html','Lokeshwaran · Falak · Madhan'],
- ['Student guide','about.html#guide','Dorms · groceries · paperwork'],
+ ['Student guide','guide.html','Arrival · dorms · fees · courses · ARC · registration · housing · questions · OIA handbook'],
  ['Connect with ISA','contact.html','WhatsApp · Instagram · email'],
- ['India on campus','index.html#india','Dance · Diwali · Chapati'],
- ['Festivals and food','library.html#mix-0','Riya · Language Mix 2025'],
- ['Mind, body and behaviour','library.html#mix-1','Riya · Language Mix 2026'],
- ['India and Taiwan','library.html#mix-2','Sai Dheeraj · Language Mix 2026'],
- ['Green Minds','library.html#chat-0','Sonali · ChatSphere Spring 2026'],
- ['Crossroads','library.html#proposals-0','Riya Tripathi · proposal video'],
- ['Mindful Bytes','library.html#proposals-1','Shweta Rani · proposal video'],
- ['Beyond the Classroom','library.html#proposals-2','Talla Sasi Teja · proposal'],
- ['AI Life','library.html#proposals-3','Muntha Sai Dheeraj · proposal video'],
- ...[["Fall 2026","The Human Thread","Vu Duc Tac (Brandon)","Earth Sync Investigators","Selena Meidi Mulyono"],["Spring 2026","Healthy Circle","Sankar","Green Minds","Sonali"],["Fall 2025","The Innovators","Wilbert","EcoMind","Giang"],["Spring 2025","Mind Matters","Shi-Shyan","BrainStormers","Wilbert"],["Fall 2024","Thrift Shift","Siilen","KAALAMAN","Frank"],["Spring 2024","Global Bites","孟思蘭","Sharing Yourself","楊智富"]].map(([term,...names])=>['ChatSphere · '+term,'library.html#year-'+term.slice(-4),names.join(' · ')])
+ ['India on campus','blog.html#india','Dance · Diwali · Chapati'],
+ ['Festivals and food','blog.html#mix-0','Riya · Language Mix 2025'],
+ ['Mind, body and behaviour','blog.html#mix-1','Riya · Language Mix 2026'],
+ ['India and Taiwan','blog.html#mix-2','Sai Dheeraj · Language Mix 2026'],
+ ['Green Minds','blog.html#chat-0','Sonali · ChatSphere Spring 2026'],
+ ['Crossroads','blog.html#proposals-0','Riya Tripathi · proposal video'],
+ ['Mindful Bytes','blog.html#proposals-1','Shweta Rani · proposal video'],
+ ['Beyond the Classroom','blog.html#proposals-2','Talla Sasi Teja · proposal'],
+ ['AI Life','blog.html#proposals-3','Muntha Sai Dheeraj · proposal video'],
+ ...[["Fall 2026","The Human Thread","Vu Duc Tac (Brandon)","Earth Sync Investigators","Selena Meidi Mulyono"],["Spring 2026","Healthy Circle","Sankar","Green Minds","Sonali"],["Fall 2025","The Innovators","Wilbert","EcoMind","Giang"],["Spring 2025","Mind Matters","Shi-Shyan","BrainStormers","Wilbert"],["Fall 2024","Thrift Shift","Siilen","KAALAMAN","Frank"],["Spring 2024","Global Bites","孟思蘭","Sharing Yourself","楊智富"]].map(([term,...names])=>['ChatSphere · '+term,'blog.html#year-'+term.slice(-4),names.join(' · ')])
 ];
 function matches(){
   results.replaceChildren();
@@ -783,4 +787,78 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
     active=entry.isIntersecting;sync();
   }).observe(scene);
   sync();
+})();
+
+;
+// Tactile chapter navigation and a shared photo reveal.
+(()=>{
+  const top=document.querySelector('.chapter');
+  const media=top?.querySelector('figure');
+  const curtain=document.querySelector('.stage');
+  if(curtain){
+    const backdrop=document.createElement('div');
+    backdrop.className='atmosphere';
+    backdrop.setAttribute('aria-hidden','true');
+    curtain.prepend(backdrop);
+    function update(){
+      const active=curtain.querySelector('.enlarge img.current');
+      if(!active||backdrop.lastChild?.src===active.src)return;
+      const photo=new Image();photo.alt='';photo.src=active.src;
+      backdrop.append(photo);
+      while(backdrop.children.length>2)backdrop.firstChild.remove();
+    }
+    update();
+    const observer=new MutationObserver(update);
+    slides.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class']}));
+  }
+  if(media){
+    let pending=false;
+    function position(){
+      pending=false;
+      const rect=top.getBoundingClientRect();
+      const offset=paused?0:Math.max(-1,Math.min(1,-rect.top/rect.height));
+      top.style.setProperty('--offset',offset);
+    }
+    function queue(){
+      if(!pending){pending=true;requestAnimationFrame(position)}
+    }
+    window.addEventListener('scroll',queue,{passive:true});
+    document.addEventListener('motionchange',queue);
+    position();
+  }
+  const links=[...nav.querySelectorAll('a')];
+  links.forEach((a,i)=>a.style.setProperty('--order',i));
+  const indicator=document.createElement('i');
+  indicator.className='nav-indicator';indicator.setAttribute('aria-hidden','true');
+  nav.append(indicator);
+  function track(el){
+    if(!el||!el.offsetWidth){indicator.style.opacity=0;return}
+    indicator.style.opacity=1;
+    indicator.style.transform='translate('+el.offsetLeft+'px,'+el.offsetTop+'px) scaleX('+el.offsetWidth+')';
+  }
+  const restore=()=>track(nav.querySelector('[aria-current]'));
+  links.forEach(a=>{
+    a.addEventListener('pointerenter',()=>track(a));
+    a.addEventListener('focus',()=>track(a));
+  });
+  nav.addEventListener('pointerleave',restore);
+  nav.addEventListener('focusout',restore);
+  window.addEventListener('resize',restore);
+  document.fonts.ready.then(restore);restore();
+  document.querySelectorAll('.story-links a,.route-pair a,.story-grid article,.chapter figure').forEach(el=>{
+    el.addEventListener('pointermove',e=>{
+      if(paused||e.pointerType!=='mouse')return;
+      const r=el.getBoundingClientRect();
+      el.style.setProperty('--px',((e.clientX-r.left)/r.width*100)+'%');
+      el.style.setProperty('--py',((e.clientY-r.top)/r.height*100)+'%');
+    });
+  });
+  if('IntersectionObserver'in window){
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(({target,isIntersecting})=>{
+        if(isIntersecting){target.classList.add('in-view');io.unobserve(target)}
+      });
+    });
+    document.querySelectorAll('.story-links,.route-pair,.quick-guide,.guide-body').forEach(x=>io.observe(x));
+  }
 })();
