@@ -6,8 +6,8 @@ function toggle(open){
   menu.setAttribute('aria-expanded',String(open));
   menu.textContent=open?'×':'☰';
 }
-menu.addEventListener('click',()=>toggle(!nav.classList.contains('open')));
-nav.addEventListener('click',()=>toggle(false));
+menu.onclick=()=>toggle(!nav.classList.contains('open'));
+nav.addEventListener('click',()=>{if(nav.classList.contains('open'))toggle(false)});
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && nav.classList.contains('open')){toggle(false);menu.focus()}
 });
@@ -27,7 +27,7 @@ const thumbs=[...document.querySelectorAll('.thumb')];
 let current=0;
 function schedule(){
   if(!gallery)return;
-  gallery.classList.toggle('hold',paused||document.hidden||viewer.open||
+  gallery.classList.toggle('hold',paused||document.hidden||viewer.open||document.querySelector("#explorer[open]")||
     (matchMedia('(hover:hover)').matches&&gallery.matches(':hover'))||
     !!gallery.querySelector(':focus-visible'));
 }
@@ -53,6 +53,7 @@ function advance(step){
     thumbs[i].setAttribute('aria-pressed',i===current);
   });
   document.querySelector('#caption').textContent=slide.dataset.title;
+  document.querySelector('.slide-index').textContent='0'+(current+1)+' / 0'+slides.length;
   document.querySelectorAll('.album-link').forEach(a=>a.href=slide.dataset.url);
   if(viewer.open)syncViewer();
   if(!paused)document.querySelector('#caption').animate([
@@ -376,7 +377,7 @@ if(film){
       document.querySelector('#original').href=link.href;
       film.src='https://www.youtube-nocookie.com/embed/'+link.dataset.id+'?playsinline=1&rel=0&autoplay=1';
     }
-    if(film.getBoundingClientRect().top<header.offsetHeight||innerWidth<=900)
+    if(!film.closest(".theatre")&&(film.getBoundingClientRect().top<header.offsetHeight||innerWidth<=900))
       film.scrollIntoView({block:'start',behavior:paused?'instant':'smooth'});
   }));
 }
@@ -520,12 +521,12 @@ function matches(){
   }
   if(!results.children.length)results.textContent='No matches. Try a host, year or event.';
 }
-function findSite(){toggle(false);input.value='';matches();finder.showModal();input.focus()}
+function findSite(){if(nav.classList.contains("open"))toggle(false);input.value='';matches();finder.showModal();input.focus()}
 one('.lookup').onclick=findSite;
 input.oninput=matches;
 input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click()}};
 document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();findSite()}
+  if(!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();findSite()}
 });
 finder.onclick=e=>{if(e.target===finder)finder.close()};
 
