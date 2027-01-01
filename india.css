@@ -152,3 +152,12 @@ html[lang=zh-Hant] .stage .mast h2{font-size:clamp(44px,5.45vw,76px);line-height
  @keyframes newyear-burst{0%{transform:translateY(36px) scale(.04);opacity:0}10%{opacity:1}24%{transform:translateY(0) scale(.92);opacity:.82}50%,100%{transform:translateY(14px) scale(1.12);opacity:0}}
 }
 @media(max-width:600px){.route-note{font-size:10px}.year-sky svg:first-child{left:70%}.year-sky svg:nth-child(3){top:49%}.year-message{margin-top:9px}.flight-controls button{width:36px;height:36px}.landing{padding-bottom:76px}}
+
+.connection{display:flex;align-items:center;justify-content:space-between;margin:9px auto 0;width:min(292px,100%);text-align:center}
+.connection button{width:40px;height:40px;background:var(--glaze);border:1px solid var(--rim);color:var(--ink);font-size:24px;border-radius:50%;line-height:1}
+.connection button:hover,.connection button:focus-visible{color:var(--rust);border-color:currentColor}
+.connection strong,.connection small{display:block;font-size:15px;line-height:1.4}
+.connection small{font-size:13px;color:var(--rust)}
+.route-note a{text-decoration:underline;text-underline-offset:3px}
+.earth-box .origin small{letter-spacing:.03em}
+@media(max-width:400px){.earth-box .origin small{font-size:10px;letter-spacing:0}.connection{margin-top:12px}.connection strong{font-size:14px}}
