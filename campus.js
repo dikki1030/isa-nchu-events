@@ -42,56 +42,7 @@
     };
     el.onpointerleave=()=>el.style.removeProperty('translate');
   });
-  const albums=all('.albums .album');
-  if(albums.length){
-    const wall=document.createElement('section');
-    wall.className='wall wrap';
-    wall.innerHTML='<div class="wall-head"><div><div class="label">ISA · 2025 / 2026</div><h2>'+t('On <em>campus</em>','校園<em>回憶</em>')+'</h2></div><div class="wall-controls"><output></output><button aria-label="'+t('Previous album','上一個相簿')+'">←</button><button aria-label="'+t('Next album','下一個相簿')+'">→</button></div></div><div class="wall-track"></div>';
-    one('.chapter').after(wall);
-    const track=one('.wall-track',wall),[back,forward]=all('button',wall);
-    const filters=all('#roll .filterbar button');
-    const originals=[...albums,...all('.past-event')];
-    const cover=document.createElement('dialog');
-    cover.className='wall-preview';
-    cover.innerHTML='<button class="profile-x" aria-label="'+t('Close','關閉')+'">×</button><img referrerpolicy="no-referrer" alt=""><div><strong></strong><button class="btn"></button></div>';
-    document.body.append(cover);
-    one('.profile-x',cover).onclick=()=>cover.close();
-    cover.onclick=e=>{if(e.target===cover)cover.close()};
-    originals.forEach((album,i)=>{
-      const b=button('','wall-card'),pic=one('img',album).cloneNode();
-      b.innerHTML='<span></span><strong></strong><small></small>';
-      one('span',b).append(pic);pic.alt='';pic.loading='lazy';
-      one('strong',b).textContent=one('strong',album).textContent+' ↗';
-      one('small',b).textContent=one('.label',album).textContent;
-      b.onclick=()=>{
-        const title=one('strong',album).textContent;
-        cover.setAttribute('aria-label',title);
-        const large=one('img',cover);large.src=pic.src;large.alt=title;
-        one('strong',cover).textContent=title+' · '+one('.label',album).textContent;
-        const open=one('.btn',cover);
-        open.textContent=i<albums.length?t('Browse album →','瀏覽相簿 →'):t('OIA album ↗','國際處相簿 ↗');
-        open.onclick=()=>{
-          cover.close();
-          if(i>=albums.length){album.click();return}
-          filters[i+1].click();filters[i+1].focus({preventScroll:true});
-          one('#roll').scrollIntoView({behavior:behavior()});
-        };
-        cover.showModal();expand(cover,pic);
-      };
-      track.append(b);mask.observe(one('span',b));
-    });
-    let pos=0;
-    const cards=Array.from(track.children);
-    function sync(){
-      const max=track.scrollWidth-track.clientWidth;
-      const step=cards[1].offsetLeft-cards[0].offsetLeft;
-      pos=track.scrollLeft>=max-2?cards.length-1:Math.round(track.scrollLeft/step);
-      back.disabled=pos===0;forward.disabled=pos===cards.length-1;
-      one('output',wall).textContent=(pos+1)+' / '+cards.length;
-    }
-    const go=d=>track.scrollTo({left:cards[Math.max(0,Math.min(cards.length-1,pos+d))].offsetLeft-cards[0].offsetLeft,behavior:behavior()});
-    back.onclick=()=>go(-1);forward.onclick=()=>go(1);
-    track.onscroll=sync;new ResizeObserver(sync).observe(track);sync();
+  if(one('.photo-grid')){
     one('.photo-grid').addEventListener('click',e=>{
       const b=e.target.closest('button:not(.failed)');if(b&&one('#big').open)expand(one('#big'),b);
     });
