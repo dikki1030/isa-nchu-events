@@ -629,33 +629,48 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
 });
 
 ;
-// Photo orbit. Reuse local images, with depth tied to the section's position.
+// Keep every print inside its own space even at the limits of scroll and pointer movement.
 (()=>{
   const scene=document.querySelector('.memory');
   if(!scene)return;
   const holder=scene.querySelector('.sleeves');
-  const images=[...new Set([...slides,...document.querySelectorAll('.insta-strip img')].map(i=>i.src))];
-  const prints=images.map(src=>{
-    const img=new Image();img.alt='';img.loading='lazy';img.src=src;
+  const sources=['DZL62I1CdL9','welcome','diwali','DftZ9YCJSPh',
+                 'DfJ8HfIifvb','anniversary','DeBPBV6idMB','DXwp30GiVm5'];
+  const prints=sources.map(name=>{
+    const img=new Image();
+    img.alt='';img.loading='lazy';img.src='photos/'+name+'.jpg';
     holder.append(img);return img;
   });
   let frame,active=false,phase=0,last=0,x=0,y=0,tx=0,ty=0;
   function paint(now){
-    const bounds=scene.getBoundingClientRect();
-    const progress=paused?0:(bounds.top+bounds.height/2-innerHeight/2)/(innerHeight+bounds.height);
-    phase+=paused?0:Math.min(50,now-last)*.000063;
+    const box=scene.getBoundingClientRect();
+    const w=box.width,h=box.height;
+    const progress=paused?0:Math.max(-1,Math.min(1,(box.top*2+h-innerHeight)/(innerHeight+h)));
+    phase+=paused?0:Math.min(50,now-last)*.00072;
     last=now;
     x+=(tx-x)*.065;y+=(ty-y)*.065;
-    const narrow=bounds.width<660;
+    const phone=matchMedia("(max-width:654px)").matches;
+    const unit=phone?Math.min(w,450):w;
+    const band=phone?unit*.48:h;
+    // Coordinates and maximum sizes are fractions of the available area.
+    const slots=phone?
+      [[.182,.25,.278,.365],[.50,.5,.224,.78],[.818,.50,.275,.57],[.182,.75,.278,.365]]:
+      [[.23,.155,.18,.215],[.073,.5,.096,.403],[.231,.50,.15,.235],[.23,.845,.18,.215]];
     prints.forEach((el,i)=>{
-      const a=i*2*Math.PI/prints.length+phase+progress*1.6;
-      const depth=(1+Math.sin(a*3+phase))/2;
-      const radius=1+Math.abs(progress)*.64;
-      const dx=Math.cos(a)*bounds.width*(narrow?.48:.396)*radius;
-      const dy=Math.sin(a)*bounds.height*.41*radius;
-      const tilt=Math.sin(a*4)*11;
-      const scale=(.72+.35*depth)*(1+Math.abs(progress)*.8);
-      el.style.transform='translate(-50%,-50%) translate3d('+(dx+x*depth)+'px,'+(dy+y*depth)+'px,0) rotate('+tilt+'deg) scale('+scale+')';
+      const [u,v,mw,mh]=slots[i%4];
+      const sign=i<4?1:-1;
+      const aspect=el.naturalWidth&&el.naturalHeight?el.naturalWidth/el.naturalHeight:1;
+      const width=Math.min(unit*mw,band*mh*aspect);
+      const dx=sign*(u-.5)*unit;
+      const dy=sign*(v*band-h/2);
+      const a=i*2.4+phase+progress*.9;
+      const drift=paused?0:Math.min(unit*.006,band*.014,10);
+      const tilt=sign*([4,-4,3,-3][i%4]+(paused?0:Math.sin(a)*1.2));
+      const offsetX=dx+drift*(Math.cos(a)+x*.65);
+      const offsetY=dy+drift*(Math.sin(a)+y*.6+progress*.6);
+      const size=Math.round(width)+'px';
+      if(el.style.width!==size)el.style.width=size;
+      el.style.transform='translate(-50%,-50%) translate3d('+offsetX+'px,'+offsetY+'px,0) rotate('+tilt+'deg)';
     });
     if(active&&!paused&&!document.hidden)frame=requestAnimationFrame(paint);
   }
@@ -664,9 +679,11 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
     if(paused)x=y=tx=ty=0;
     paint(performance.now());
   }
+  prints.forEach(el=>el.addEventListener('load',sync));
   scene.onpointermove=e=>{
     const box=scene.getBoundingClientRect();
-    tx=(e.clientX/box.width-.5)*42;ty=((e.clientY-box.top)/box.height-.5)*42;
+    tx=(e.clientX-box.left)/box.width*2-1;
+    ty=(e.clientY-box.top)/box.height*2-1;
   };
   scene.onpointerleave=()=>tx=ty=0;
   document.addEventListener('motionchange',sync);
