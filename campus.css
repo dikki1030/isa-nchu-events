@@ -1,35 +1,38 @@
 /* Campus opening and navigation */
 :root{--ease-isa:cubic-bezier(.2,.8,.2,1);--night-isa:#08172a;--gold-isa:#ffc477}
-.front .season-nav{position:relative;z-index:2;color:white}
-.front .season-nav button,.front .season-nav small,.front .season-nav span{color:inherit}
-.front header{transition:background .28s,color .28s,box-shadow .28s}
-.front:not(.down) header{background:#07162a55;box-shadow:none;color:white;border-color:#ffffff50;--ink:white;--rust:#ffc477;--glaze:#ffffff15;--line:#ffffff40;--nav:#10203990}
-.front:not(.down) header :is(.menu,.utility button,.brand,nav a:not(:hover)){color:white}
-.front:not(.down) header .btn{background:#fffaf2;color:#102134}
-.lake{position:relative;isolation:isolate;display:grid;align-content:center;overflow:hidden;min-height:100svh;margin-top:calc(-1 * var(--mast-height,136px));padding:calc(var(--mast-height,136px) + 48px) 0 126px;background:#091a2c;color:white;border:0}
-.lakeside,.lake:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.lake:after{content:"";background:linear-gradient(90deg,#051326ba,transparent 88%),linear-gradient(#061528ad,transparent 42%,#041327ad);z-index:-1}
-.play .lakeside{transform:scale(1.055) translate(var(--mx,0px),var(--my,0px));transition:transform 1s ease-out}
-.welcome-copy{position:relative}
-.overline,.lake-edge,.zone{font:bold 12px DM,sans-serif;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:14px}
-.overline i{width:46px;height:4px;background:linear-gradient(90deg,#ff9a42 33%,white 33% 67%,#43ce9d 67%)}
-.welcome-copy h1{font:bold clamp(80px,11.5vw,186px)/1 DM,sans-serif;letter-spacing:-.07em;margin:20px 0}
-.welcome-copy h1 em{font:italic .95em/1 Play,Georgia,serif;color:var(--gold-isa);letter-spacing:-.05em;margin-left:.075em}
-.welcome-copy h1>*{display:inline-block}
-.welcome-copy p{font:400 clamp(20px,2vw,32px)/1.4 DM,sans-serif;color:white;letter-spacing:-.025em}
-.welcome-copy .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.welcome-copy .btn{background:#ffac56;color:#08172a;border:1px solid transparent;box-shadow:none}
-.welcome-copy .ghost{color:white;background:#08172a55;border-color:#ffffff99}
-.lake-edge{position:absolute;bottom:28px;left:0;right:0;justify-content:space-between;font-size:11px}
-.lake-edge a{display:flex;align-items:center;gap:14px;text-decoration:none}
-.lake-edge b,.return-isa{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;font-size:21px;border:1px solid #ffffff88}
-.play .lake-edge b{animation:drift-isa 1.8s ease-in-out infinite alternate}
-@keyframes drift-isa{to{translate:0 5px}}
-.play .welcome-copy h1>*,.play .welcome-copy p,.play .welcome-copy .actions{animation:rise-isa .64s var(--ease-isa) backwards}
-.play .welcome-copy h1 em{animation-delay:.12s}
-.play .welcome-copy p{animation-delay:.22s}
-.play .welcome-copy .actions{animation-delay:.3s}
-@keyframes rise-isa{from{opacity:0;transform:translateY(24px);clip-path:inset(0 0 100%)}to{clip-path:inset(-25%)}}
+.zone{font:bold 12px DM,sans-serif;letter-spacing:.14em;text-transform:uppercase;display:flex}
+.front.on-globe .festival-art,.front #home .year-sky{visibility:hidden}
+.front #home .year-message{margin-top:10px}
+.front #home .landing{width:min(87%,1360px);padding:12px 0 58px;min-height:calc(100svh - 124px)}
+.front #home .lead h1{font-size:min(6.7vw,102px);margin:22px 0;line-height:1.02;letter-spacing:-.067em}
+.front #home .lead h1 em{font-size:.83em;line-height:1.24;letter-spacing:-.045em}
+.front #home .lead .actions{display:flex;align-items:center;flex-wrap:wrap;gap:22px}
+.front #earth{width:min(100%,max(345px,calc(100svh - 324px)));margin:auto}
+.front .flight-end{margin:9px auto 0}
+.front .lead .year-message{font-size:15px}
+.front #home .lead .label{letter-spacing:.12em}
+.front #home .lead h1:lang(zh-Hant){font-size:min(5.5vw,80px);letter-spacing:0;line-height:1.23}
+@media(min-width:1100px){
+.front .earth-box{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 10px}
+.front .earth-box :is(#earth,.route-note,.flight-end){grid-column:1/-1;margin:0 auto}
+.front .earth-box :is(.connection,.flight-controls){width:100%;margin:0;gap:3px;justify-content:space-between}
+.front .connection{background:var(--nav);border-radius:40px;border:1px solid var(--rim);padding:5px 8px;box-shadow:var(--edge)}
+.front .earth-box :is(.connection,.flight-controls) button{width:34px;height:34px;flex:none;padding:0}
+.front .earth-box :is(.connection,.origin) strong{font-size:14px}
+.front .earth-box :is(.connection,.origin) small{font-size:11px}
+}
+@media(max-width:900px){
+.front #home .landing{grid-template-columns:1fr;max-width:540px;padding:28px 0 65px}
+.front #home .lead h1{font-size:clamp(42px,11.3vw,66px);margin:14px 0}
+.front #home .lead h1:lang(zh-Hant){font-size:clamp(33px,9vw,54px)}
+.front #home .lead .label{font-size:10px;letter-spacing:.065em}
+.front .salute{margin:10px 0 14px;gap:8px;font-size:14px}
+.front .salute b{font-size:18px}
+.front #home .lead .actions{gap:14px}
+.front #home .lead .actions a{font-size:14px}
+.front .earth-box{width:100%;margin-top:8px}
+.front #earth{max-width:430px}
+}
 @keyframes sweep-isa{from{clip-path:polygon(0 0,100% 0,100% -24%,0 0)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 124%)}}
 html.play:not(.switching)::view-transition-new(root),.play #explorer[open]{animation:sweep-isa .5s var(--ease-isa) both;mix-blend-mode:normal}
 html.play:not(.switching)::view-transition-old(root){animation:none;mix-blend-mode:normal}
@@ -61,7 +64,7 @@ html.play{scroll-behavior:smooth}
 .wall-preview .profile-x{position:absolute;right:14px;top:14px;color:white;background:#08172adc;border:1px solid #ffffff80}
 .wall-preview div{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px}
 .wall-preview .btn{background:#ffbf77;color:#091a2c}
-@media(max-width:600px){.wall-preview img{height:52svh}.lake:after{background:linear-gradient(90deg,#051326ba,#0513263b),linear-gradient(#061528ad,transparent 42%,#041327ad)}}
+@media(max-width:600px){.wall-preview img{height:52svh}}
 @media(pointer:fine){.play .wall-card span:hover,.play .photo-grid button:hover{cursor:zoom-in}}
 
 #home .lead h1{line-height:1.05}
@@ -103,22 +106,22 @@ body footer{background:linear-gradient(#071529,#173653);color:white;position:rel
 .skyline{display:block;width:100%;height:clamp(104px,15vw,260px)}
 .play .skyline .stars{animation:glow-isa 3s alternate infinite ease-in-out}
 @keyframes glow-isa{to{opacity:.38}}
-.credit{padding:12px 0;font-size:12px;color:#fce5be}
+
 footer .foot{position:relative}
 @media(pointer:fine){.play .wall-card:hover{cursor:zoom-in}}
 @media(max-width:720px){
-.welcome-copy h1{font-size:clamp(68px,19vw,110px)}
-.welcome-copy h1>*{display:block}
-.welcome-copy .btn{font-size:14px;gap:7px;padding:13px 14px}
-.overline,.lake-edge{font-size:10px;letter-spacing:.08em}
-.lake-edge a{gap:7px}.lake-edge b{width:33px;height:33px}
+
+
+
+
+
 .wall-card{flex-basis:88%}.wall-card span{aspect-ratio:1.26}
 .wall-head{align-items:start;flex-direction:column;gap:0}
 .wall-controls{align-self:flex-end}
 .front .season-nav{font-size:12px}
 .zone{letter-spacing:.06em;font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){html.play{scroll-behavior:auto}.play .lake-edge b,.play .skyline .stars{animation:none}}
+@media(prefers-reduced-motion:reduce){html.play{scroll-behavior:auto}.play .skyline .stars{animation:none}}
 
 .brand{position:relative}
 .seal-ring{position:absolute;left:-3px;top:50%;translate:0 -50%;width:calc(var(--seal,48px) + 6px);height:auto;pointer-events:none;fill:none;stroke:#ffa54b;stroke-width:1.5}

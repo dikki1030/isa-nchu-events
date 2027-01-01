@@ -16,25 +16,13 @@
     const dx=a.x+a.width/2-b.x-b.width/2,dy=a.y+a.height/2-b.y-b.height/2;
     el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(a.width/b.width,a.height/b.height)+')',opacity:.55},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.82,.25,1)'});
   }
-  const hero=one('.lake');
+  const hero=one('.arrival-sky');
   one('.brand').insertAdjacentHTML('afterbegin','<svg class="seal-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" pathLength="100" stroke-dasharray="100" /></svg>');
   const seal=one('.brand img');
   new ResizeObserver(()=>one('.brand').style.setProperty('--seal',seal.offsetWidth+'px')).observe(seal);
   if(hero){
-    if(cn){
-      one('.overline span').textContent='國立中興大學印度學生會';
-      one('.welcome-copy h1').innerHTML='<span>印度在</span> <em>中興</em>';
-      one('.welcome-copy p').textContent='在臺中，找到你的夥伴。';
-      one('.welcome-copy .btn').innerHTML='探索活動 <span>↗</span>';
-      one('.lake-edge span').textContent='從印度到臺灣';
-    }
-    const size=()=>hero.style.setProperty('--mast-height',one('main').offsetTop+'px');
-    size();new ResizeObserver(size).observe(one('header'));
-    hero.onpointermove=e=>{
-      if(!moving()||e.pointerType!=='mouse')return;
-      hero.style.setProperty('--mx',12-24*e.clientX/innerWidth+'px');
-      hero.style.setProperty('--my',8-16*e.clientY/innerHeight+'px');
-    };
+    if(cn)one('.lead .actions .text').textContent='探索活動 ↗';
+    new IntersectionObserver(([entry])=>document.body.classList.toggle('on-globe',entry.isIntersecting),{threshold:0}).observe(hero);
     one('.earth-box').insertAdjacentHTML('beforeend','<div class="flight-end"><span>'+t('Taoyuan','桃園')+'</span><svg viewBox="0 0 80 28" aria-hidden="true"><path pathLength="100" stroke-dasharray="100" d="M1 22Q20 -12 41 14T79 6"/></svg><a href="#community">'+t('Taichung · NCHU ↓','臺中 · 中興大學 ↓')+'</a></div>');
     const end=one('.flight-end');
     const arrive=()=>{end.classList.remove('arrived');requestAnimationFrame(()=>end.classList.add('arrived'))};
@@ -161,7 +149,7 @@
   const top=button('↑','return-isa');top.setAttribute('aria-label',t('Back to top','回到頂端'));document.body.append(top);
   top.onclick=()=>{window.scrollTo({top:0,behavior:behavior()});one('.brand').focus({preventScroll:true})};
   function update(){
-    document.body.classList.toggle('down',scrollY>48);
+
     top.hidden=scrollY<innerHeight*.68;
     top.style.setProperty('--progress',Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%');
   }
