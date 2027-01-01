@@ -3,6 +3,7 @@
 (()=>{
   const themes=[
     ['auto','Automatic','Follow the calendar','自動','依日期切換'],
+    ['newyear','New Year','Fireworks · 1 Jan','元旦','煙火 · 1 月 1 日'],
     ['rangoli','Rangoli','Geometric flower patterns','印度彩繪地飾','彩繪地飾'],
     ['kite','Makar Sankranti','Kites · 14 Jan','風箏節','風箏 · 1 月 14 日'],
     ['pot','Pongal','Harvest pot · 15 Jan','豐收節','陶鍋 · 1 月 15 日'],
@@ -19,6 +20,7 @@
   ];
   function calendar(){
     const [year,m,d]=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>+p.value);
+    if((year===2027&&m===1&&d<=3)||(year===2026&&m===12&&d===31))return 'newyear';
     if(m===12&&d>=21&&d<=26)return 'star';
     if(year!==2027)return 'rangoli';
     const date=m*100+d;
@@ -27,6 +29,7 @@
   const petals=(count,shape)=>Array.from({length:count},(_,i)=>'<g transform="rotate('+i*360/count+' 50 50)">'+shape+'</g>').join('');
   const flower=petals(12,'<path d="M50 8Q26 34 50 49Q74 34 50 8Z" fill="#ed7a28" stroke="#ffd57c" stroke-width="2"/>')+petals(12,'<ellipse cx="50" cy="35" rx="5" ry="14" fill="#ffca45" stroke="#c54125"/>')+'<circle cx="50" cy="50" r="9" fill="#ae2543"/>';
   const motifs={
+    newyear:petals(16,'<path d="M50 6v15" stroke="#ffae42" stroke-linecap="round" stroke-width="3"/><circle cx="50" cy="27" r="2" fill="#fa6486"/>')+petals(8,'<path d="M50 32v9" stroke="#24d9ba" stroke-width="4" stroke-linecap="round"/>')+'<circle cx="50" cy="50" r="4" fill="#ffbd61"/>',
     rangoli:petals(8,'<path d="M50 3Q20 29 50 50Q80 29 50 3Z" stroke="#e47b26" stroke-width="2.5" fill="none"/><circle cx="50" cy="19" r="4" fill="#19af90"/>')+petals(8,'<path d="M50 24L60 40L50 52L40 40Z" fill="none" stroke="#efa34a" stroke-width="2.5"/>')+'<circle cx="50" cy="50" r="7" fill="#e17c39"/>',
     petals:flower,
     diya:'<path d="M49 60Q21 44 51 5Q78 42 49 60" fill="#ff971b" class="wick"/><path d="M49 61Q36 49 51 27Q65 50 49 61" fill="#fff4a1"/><path d="M5 57Q50 70 95 57Q52 127 5 57" fill="#bc4423" stroke="#ffa53e" stroke-width="3"/><path d="M15 66Q50 83 85 66" fill="none" stroke="#ffc859" stroke-width="4"/><circle cx="50" cy="80" r="4" fill="#ffe5ae"/>',
@@ -58,6 +61,20 @@
     modal.querySelectorAll('.options button').forEach(b=>b.setAttribute('aria-pressed',b.value===choice));
     if(active===key)return;
     active=key;decor.dataset.kind=key;
+    const sky=document.querySelector('.arrival-sky');
+    if(sky){
+      sky.querySelectorAll('.year-message,.year-sky').forEach(n=>n.remove());
+      if(key==='newyear'){
+        const greeting=document.createElement('div');
+        greeting.className='year-message';
+        greeting.textContent=zh?'2027 新年快樂！':'Happy New Year 2027!';
+        sky.querySelector('.lead .label').after(greeting);
+        const sparks=document.createElement('div');
+        sparks.className='year-sky';sparks.setAttribute('aria-hidden','true');
+        sparks.innerHTML=svg(key).repeat(4);
+        sky.prepend(sparks);
+      }
+    }
     decor.innerHTML=key==='off'?'':Array.from({length:6},(_,i)=>'<i style="--n:'+i+'">'+svg(key)+'</i>').join('');
   }
   themes.forEach(t=>{
