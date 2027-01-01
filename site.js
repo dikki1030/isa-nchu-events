@@ -636,11 +636,99 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
   const holder=scene.querySelector('.sleeves');
   const sources=['DZL62I1CdL9','welcome','diwali','DftZ9YCJSPh',
                  'DfJ8HfIifvb','anniversary','DeBPBV6idMB','DXwp30GiVm5'];
-  const prints=sources.map(name=>{
-    const img=new Image();
-    img.alt='';img.loading='lazy';img.src='photos/'+name+'.jpg';
-    holder.append(img);return img;
+
+  const table=document.querySelector('.light-table');
+  if(!table)return;
+  const display=table.querySelector('.photo-stage img');
+  const rail=table.querySelector('.filmstrip');
+  const info=table.querySelector('.photo-info');
+  const link=info.querySelector('a');
+  const opener=scene.querySelector('.open-highlights');
+  const posts=[...document.querySelectorAll('.insta-strip a')];
+  const records=sources.map(name=>{
+    const src='photos/'+name+'.jpg';
+    const hero=slides.find(el=>el.getAttribute('src')===src);
+    const post=posts.find(a=>a.querySelector('img').getAttribute('src')===src);
+    return {src,title:hero?.dataset.title||post.textContent.replace(' ↗',''),
+      alt:hero?.alt||post.textContent.replace(' ↗',''),url:hero?.dataset.url||post.href};
   });
+  let selection=0,origin=null;
+  const prints=records.map(({src,title},i)=>{
+    const card=document.createElement('button');
+    card.setAttribute('aria-label','View '+title);
+    const img=new Image();img.alt='';img.loading='lazy';img.src=src;img.draggable=false;
+    const thumb=document.createElement('button');
+    thumb.setAttribute('aria-label','Show '+title);
+    thumb.append(img.cloneNode());
+    thumb.onclick=()=>select(i);
+    rail.append(thumb);
+    card.append(img);
+    card.onclick=()=>openPrint(i,card);
+    card.onpointermove=e=>{
+      if(paused||e.pointerType!=='mouse')return;
+      const r=card.getBoundingClientRect();
+      const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+      card.style.setProperty('--spot-x',px*100+'%');
+      card.style.setProperty('--spot-y',py*100+'%');
+      card.style.setProperty('--lean-x',(0.5-py)*13+'deg');
+      card.style.setProperty('--lean-y',(px-0.5)*13+'deg');
+    };
+    holder.append(card);return card;
+  });
+  function select(i,first=false){
+    const dir=Math.sign(i-selection);
+    selection=(i+records.length)%records.length;
+    const item=records[selection];
+    display.src=item.src;display.alt=item.alt;
+    info.querySelector('strong').textContent=item.title;
+    link.href=item.url;
+    link.textContent=item.url.includes('instagram.com')?'See Instagram post ↗':'View Drive album ↗';
+    table.querySelector('output').textContent='0'+(selection+1)+' / 0'+records.length;
+    [...rail.children].forEach((thumb,k)=>thumb.setAttribute('aria-pressed',k===selection));
+    display.getAnimations().forEach(anim=>anim.cancel());
+    if(!paused&&!first){
+      display.animate([{opacity:.25,transform:'translateX('+(dir*42)+'px) scale(.963)'},{opacity:1,transform:'none'}],
+        {duration:390,easing:'cubic-bezier(.19,.8,.24,1)'});
+    }
+  }
+  function openPrint(i,trigger){
+    origin=trigger;
+    select(i,true);
+    table.showModal();sync();
+    if(paused)return;
+    const from=prints[i].getBoundingClientRect(),to=display.getBoundingClientRect();
+    if(!to.width||!to.height)return;
+    const dx=from.left+from.width/2-to.left-to.width/2;
+    const dy=from.top+from.height/2-to.top-to.height/2;
+    display.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(1,from.width/to.width)+')',opacity:.55},
+      {transform:'none',opacity:1}],{duration:490,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  opener.hidden=false;opener.onclick=()=>openPrint(0,opener);
+  table.querySelector('.photo-head button').onclick=()=>table.close();
+  table.onclick=e=>{if(e.target===table)table.close()};
+  table.onclose=()=>{sync();origin?.focus({preventScroll:true})};
+  info.firstElementChild.onclick=()=>select(selection-1);
+  info.lastElementChild.onclick=()=>select(selection+1);
+  table.onkeydown=e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();select(selection+(e.key==='ArrowRight'?1:-1));
+    }
+  };
+  let touch=null;
+  const surface=display.parentElement;
+  surface.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    touch={x:e.clientX,y:e.clientY,id:e.pointerId};surface.setPointerCapture(e.pointerId);
+  };
+  surface.onpointermove=e=>{
+    if(e.pointerId===touch?.id&&!paused)display.style.translate=(e.clientX-touch.x)*.32+'px';
+  };
+  surface.onpointerup=surface.onpointercancel=e=>{
+    if(touch?.id!==e.pointerId)return;
+    const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+    touch=null;display.style.translate='';
+    if(e.type==='pointerup'&&Math.abs(dx)>Math.max(38,Math.abs(dy)))select(selection-Math.sign(dx));
+  };
   let frame,active=false,phase=0,last=0,x=0,y=0,tx=0,ty=0;
   function paint(now){
     const box=scene.getBoundingClientRect();
@@ -659,7 +747,8 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
     prints.forEach((el,i)=>{
       const [u,v,mw,mh]=slots[i%4];
       const sign=i<4?1:-1;
-      const aspect=el.naturalWidth&&el.naturalHeight?el.naturalWidth/el.naturalHeight:1;
+      const photo=el.firstElementChild;
+      const aspect=photo.naturalHeight?photo.naturalWidth/photo.naturalHeight:1;
       const width=Math.min(unit*mw,band*mh*aspect);
       const dx=sign*(u-.5)*unit;
       const dy=sign*(v*band-h/2);
@@ -672,14 +761,15 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
       if(el.style.width!==size)el.style.width=size;
       el.style.transform='translate(-50%,-50%) translate3d('+offsetX+'px,'+offsetY+'px,0) rotate('+tilt+'deg)';
     });
-    if(active&&!paused&&!document.hidden)frame=requestAnimationFrame(paint);
+    if(active&&!paused&&!document.hidden&&!table.open)frame=requestAnimationFrame(paint);
   }
   function sync(){
     cancelAnimationFrame(frame);
+    if(table.open)return;
     if(paused)x=y=tx=ty=0;
     paint(performance.now());
   }
-  prints.forEach(el=>el.addEventListener('load',sync));
+  prints.forEach(el=>el.firstElementChild.addEventListener('load',sync));
   scene.onpointermove=e=>{
     const box=scene.getBoundingClientRect();
     tx=(e.clientX-box.left)/box.width*2-1;
