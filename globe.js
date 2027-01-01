@@ -80,8 +80,12 @@
   const dark=()=>document.documentElement.dataset.theme==='dark';
   const globeGrad=ctx.createRadialGradient(254,193,5,350,350,283);
   globeGrad.addColorStop(0,'#285777');globeGrad.addColorStop(.68,'#0b2944');globeGrad.addColorStop(.94,'#09162f');globeGrad.addColorStop(1,'#37677a');
+  let journey=0;
+  canvas.addEventListener('journey',e=>{journey=e.detail;render()});
   function render(){
-    const night=dark(),a=rad*(yaw+(manual?0:Math.sin(nowT*.32)*5)),b=pitch*rad;
+    const base=yaw+(manual?0:Math.sin(nowT*.32)*5);
+    const delta=120.68-base;
+    const night=dark(),a=rad*(base+journey*(delta-360*Math.round(delta/360))),b=(pitch+(24.12-pitch)*journey)*rad;
     const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
     const R=279;
     function project([x,y,z],radius=R){
@@ -153,6 +157,16 @@
       ctx.beginPath();ctx.roundRect(tx,ty,w,33,14);ctx.fillStyle='#061425ec';ctx.fill();
       ctx.fillStyle='#fffbeb';ctx.fillText(name,tx+11,ty+23);
     });
+    if(journey>.12){
+      const [x,y,z]=project(point(120.68,24.12));
+      if(z>0){
+        ctx.save();ctx.globalAlpha=Math.min(1,journey*2);
+        circle(x,y,12+journey*36,'#76f9df44');circle(x,y,7,'#76f9df');
+        ctx.fillStyle='#071729';ctx.fillRect(x-44,y+14,88,28);
+        ctx.font='bold 17px DM,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+        ctx.fillText(zh?'中興大學':'NCHU',x,y+34);ctx.restore();
+      }
+    }
     ctx.save();ctx.translate(350,350);ctx.rotate(-.38);
     ctx.beginPath();ctx.ellipse(0,0,337,302,0,0,pi*2);ctx.strokeStyle=night?'#ffb26e70':'#a8492666';ctx.lineWidth=1.4;ctx.stroke();
     circle(Math.cos(nowT*.32)*337,Math.sin(nowT*.32)*302,5,'#ff9e48');ctx.restore();

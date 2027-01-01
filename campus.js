@@ -27,18 +27,13 @@
     const end=one('.flight-end');
     const arrive=()=>{end.classList.remove('arrived');requestAnimationFrame(()=>end.classList.add('arrived'))};
     document.addEventListener('isa-landed',arrive);
-    one('.flight-end a').onclick=e=>{
-      e.preventDefault();
-      if(moving())one('#earth').animate([{scale:1},{scale:1.58,transformOrigin:'73% 42%',opacity:.35},{scale:1}],850);
-      one('#community').scrollIntoView({behavior:behavior()});
-      history.replaceState(null,'','#community');
-    };
+
   }
   const mask=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
     if(!isIntersecting)return;
     mask.unobserve(target);if(moving())target.classList.add('unveil');
   }),{threshold:.12});
-  all('.chapter figure,.portrait,.former-photo,.past-event img,.album img').forEach(el=>mask.observe(el));
+  all('.chapter figure,.past-event img,.album img').forEach(el=>mask.observe(el));
   all('.btn').forEach(el=>{
     el.onpointermove=e=>{
       if(!moving()||e.pointerType!=='mouse')return;
