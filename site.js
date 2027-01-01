@@ -59,7 +59,7 @@ function advance(step){
   if(!paused)document.querySelector('#caption').animate([
     {opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}
   ],{duration:430,easing:'ease-out'});
-  gallery.querySelector('.album-link').textContent=slide.dataset.url.includes('instagram.com')?'See post ↗':'View album ↗';
+  gallery.querySelector('.album-link').textContent=slide.dataset.url.includes('nchu.edu.tw')?'NCHU OIA ↗':'Drive ↗';
   schedule();
 }
 function syncViewer(){
@@ -825,4 +825,24 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
     });
     document.querySelectorAll('.story-links,.route-pair,.quick-guide,.guide-body').forEach(x=>io.observe(x));
   }
+})();
+
+(()=>{
+  const navs=[...document.querySelectorAll('.year-jump')];
+  if(!navs.length)return;
+  const targets=[...navs[0].querySelectorAll('a')].map(a=>document.querySelector(a.hash)).filter(Boolean);
+  function update(){
+    const active=targets.filter(el=>el.getBoundingClientRect().top<=innerHeight*.46)
+      .sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top)[0]||targets[0];
+    navs.forEach(nav=>{
+      const here=nav.closest('.roster,section[id]')||active;
+      for(const a of nav.children){
+        if(a.hash==='#'+here.id)a.setAttribute('aria-current','location');
+        else a.removeAttribute('aria-current');
+      }
+    });
+  }
+  update();
+  const watcher=new IntersectionObserver(update,{rootMargin:'0px 0px -54% 0px'});
+  targets.forEach(target=>watcher.observe(target));
 })();

@@ -834,3 +834,26 @@ nav:has(.nav-indicator) a:after{display:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.play .past-event:hover,.play .former-grid article:hover{transform:translateY(-6px)}}
 @media(max-width:850px){.former-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.past-events{grid-template-columns:1fr}.alumni-link{display:block;width:fit-content;margin:16px 0}}
 @media(max-width:510px){.former-grid{grid-template-columns:1fr}}
+
+.year-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:32px}
+.year-row h2{margin:0}
+.year-jump{display:inline-flex;align-items:center;gap:3px;width:fit-content;padding:4px;border:1px solid var(--rim);border-radius:40px;background:var(--glaze)}
+.chapter-copy .year-jump{margin-top:24px}
+.year-jump a{display:block;padding:10px 16px;border-radius:36px;text-decoration:none;color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}
+.year-jump a[aria-current]{background:var(--action);color:var(--on-action)}
+.year-jump a:not([aria-current]):hover{color:var(--rust)}
+.past-event{position:relative}
+.past-event .album-stamp{position:absolute;top:25px;left:16px;z-index:1;display:grid;gap:2px;text-align:center;letter-spacing:.14em;font-size:10px;font-weight:700;line-height:1.15;background:#0b182de6;color:#ffbc81;padding:9px;border:1px solid #fff4;border-radius:12px;box-shadow:0 3px 12px #0003}
+.album-stamp b{font-size:21px;letter-spacing:-.04em;color:white}
+.former-photo{display:block;cursor:zoom-in}
+#events-2026,#representatives{scroll-margin-top:96px}
+@media(prefers-reduced-motion:no-preference){
+ .play .former-photo,.play .album-stamp,.play .past-event span:last-child{transition:transform .35s cubic-bezier(.2,.75,.3,1)}
+ .play .former-photo:is(:hover,:focus-visible){transform:scale(1.05)}
+ .play .past-event:is(:hover,:focus-visible) .album-stamp{transform:translateY(-4px) rotate(-7deg)}
+ .play .past-event:is(:hover,:focus-visible) span:last-child{transform:translateX(5px)}
+ .play .gallery .enlarge img.current{animation:album-settle 7.5s ease-out both}
+ .play .gallery.hold .enlarge img.current{animation-play-state:paused}
+ @keyframes album-settle{from{transform:scale(.97)}to{transform:scale(1)}}
+}
+@media(max-width:460px){.year-jump a{font-size:14px;padding:11px 13px}.gallery .legend #caption{font-size:17px;line-height:1.15}.gallery .legend .album-link{flex:none;font-size:12px}}
