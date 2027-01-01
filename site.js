@@ -223,37 +223,6 @@ function startLights(){
     r=wheel.offsetWidth*.47;
   }
 // Festival lights run in the existing canvas loop, suspended when the hero leaves view.
-function garland(){
-  const bays=w<620?2:w<1020?3:5;
-  const span=w/bays;
-  const night=root.dataset.theme==='dark';
-  const sway=Math.sin(clock*1.4)*2;
-  const bulbs=Math.max(7,Math.min(15,Math.round(span/23)));
-  ctx.save();
-  for(let b=0;b<bays;b++){
-    const sag=(w<620?15:21)+sway*Math.cos(b*2+clock*.45);
-    const x=b*span;
-    ctx.lineWidth=1.15;
-    ctx.strokeStyle=night?'#ffdca777':'#92532777';
-    ctx.beginPath();ctx.moveTo(x,-2);ctx.quadraticCurveTo(x+span/2,sag*2-2,x+span,-2);ctx.stroke();
-    for(let j=1;j<bulbs;j++){
-      const t=j/bulbs,k=b*bulbs+j;
-      const bx=x+t*span,by=4*t*(1-t)*sag-2;
-      const length=3+(j%2)*5;
-      const shine=.55+.45*Math.sin(k*.83-clock*2.8);
-      const color=night?['#ffae54','#ffda80','#fff3ad','#7df1d0'][k%4]:['#fe7a22','#d56c18','#f9a319','#138673'][k%4];
-      ctx.save();ctx.translate(bx,by);ctx.rotate(.14*Math.sin(clock*2.3+b+j*.33));
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,length);ctx.stroke();
-      const rad=2.3+shine*.8;
-      ctx.shadowBlur=night?11:5;ctx.shadowColor=color;
-      dot(0,length+rad,rad,color,.65+.35*shine);
-      dot(0,length+rad,rad*2.8,color,.08+.09*shine);
-      dot(0,length+rad,rad*.5,'#fff9d0',night?.92:.55);
-      ctx.restore();
-    }
-  }
-  ctx.restore();
-}
 let launchQueue=[],rockets=[];
 function launch(x,y,delay){
   launchQueue.push({x,y,delay});
@@ -322,7 +291,7 @@ stage.querySelector('.tiranga').addEventListener('click',celebrate);
     const dt=last?Math.min(.04,(now-last)/1000):0;
     last=now;clock+=dt;
     ctx.clearRect(0,0,w,h);
-    garland();sky(dt);
+    sky(dt);
     for(const p of dust){
       const y=(p.y*h-clock*p.v%h+h)%h,x=p.x*w+14*Math.sin(clock+p.y*20);
       dot(x,y,p.s*3,colors[0],.11);dot(x,y,p.s,colors[1],.68);

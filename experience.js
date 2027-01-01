@@ -89,7 +89,12 @@
       const to=(n+(/Right|Down/.test(e.key)?1:-1)+dates.length)%dates.length;
       dates[to].focus();pick(to);
     };
-    pick(0);
+    const loadEvent=()=>{
+      const i=['#diwali','#welcome-party','#indian-night'].indexOf(location.hash);
+      if(i===-1)return;
+      pick(i);grid.scrollIntoView({block:'center',behavior:'instant'});
+    };
+    pick(0);loadEvent();window.addEventListener('hashchange',loadEvent);
   }
   // Full-window player keeps the same iframe, so changing layout preserves playback.
   const cinema=$('.cinema');
