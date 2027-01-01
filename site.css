@@ -811,3 +811,26 @@ nav:has(.nav-indicator) a:after{display:none}
 .chapter-copy h1{overflow-wrap:normal}
 @media(min-width:901px){.chapter h1{font-size:clamp(54px,6vw,86px)}}
 @media(max-width:900px){.bar nav.open{overflow-x:hidden}.guide-body #questions{min-width:0}}
+
+/* 2025 and 2026 photo stories */
+.gallery .enlarge{background:#091326}
+.gallery .enlarge img{object-fit:contain}
+.gallery .enlarge .current{animation:none}
+.past-events,.former-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);margin:30px 0 46px}
+.past-event,.former-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-decoration:none;color:var(--ink);padding:14px 14px 24px;border:1px solid var(--rim);border-radius:24px;background:var(--glaze);transition:transform .35s}
+.past-event img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:15px;margin-bottom:8px}
+.past-event>*:not(img){margin:0 9px}
+.past-event strong{font-size:clamp(21px,2vw,34px);line-height:1.12;letter-spacing:-.035em}
+.past-event span:last-child{margin-top:auto;color:var(--rust);font-weight:700}
+.archive-links a{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;padding:18px 0;border-top:1px solid var(--rim);text-decoration:none;font-weight:700}
+.archive-links span{color:var(--rust)}
+.former-grid article{align-items:center;text-align:center;padding:30px 16px}
+.former-grid h3,.former-grid p,.former-grid .label{margin:0}
+.former-grid h3{font-size:clamp(22px,2vw,32px)}
+.former-grid p{font-size:16px;line-height:1.45}
+.former-photo{width:min(175px,72%);aspect-ratio:1;border-radius:50%;background:url('photos/officers25.png') var(--left) var(--top)/529% auto no-repeat;box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--rust);margin:5px 0 18px}
+.alumni-link{margin-inline-start:18px}
+#team-2025,#events-2025{scroll-margin-top:98px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.play .past-event:hover,.play .former-grid article:hover{transform:translateY(-6px)}}
+@media(max-width:850px){.former-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.past-events{grid-template-columns:1fr}.alumni-link{display:block;width:fit-content;margin:16px 0}}
+@media(max-width:510px){.former-grid{grid-template-columns:1fr}}

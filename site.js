@@ -64,7 +64,7 @@ function advance(step){
 }
 function syncViewer(){
   const img=viewer.querySelector('img'),slide=slides[current];
-  img.src=slide.src;img.alt=slide.alt;
+  img.referrerPolicy='no-referrer';img.src=slide.src;img.alt=slide.alt;
   viewer.querySelector('a').textContent=slide.dataset.title+' ↗';
 }
 if(gallery){
@@ -464,6 +464,8 @@ const directory=[
  ['Student stories','blog.html#stories','Riya · Sonali · Sankar · Sai Dheeraj'],
  ['Event photos','events.html#roll','Diwali · Welcome Party · Anniversary · Google Drive'],
  ['Student videos','index.html#videos','Anand · Living in Taichung · YouTube'],
+ ['2025–26 committee','team.html#team-2025','Sonali Behera · Anand Chauhan · Sai Dheeraj · Preetismita Saikia · Trupti Bembalkar · Ravi Kumar Reddy'],
+ ['2025 photos','events.html#events-2025','Welcome Party · Diwali · India–Taipei Association · Parade · Global Tune'],
  ['Meet the committee','team.html','Lokeshwaran · Falak · Madhan'],
  ['Student guide','guide.html','Arrival · dorms · fees · courses · ARC · registration · housing · questions · OIA handbook'],
  ['Connect with ISA','contact.html','WhatsApp · Instagram · email'],
@@ -608,8 +610,7 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
   const scene=document.querySelector('.memory');
   if(!scene)return;
   const holder=scene.querySelector('.sleeves');
-  const sources=['DZL62I1CdL9','welcome','diwali','DftZ9YCJSPh',
-                 'DfJ8HfIifvb','anniversary','DeBPBV6idMB','DXwp30GiVm5'];
+
 
   const table=document.querySelector('.light-table');
   if(!table)return;
@@ -618,19 +619,12 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
   const info=table.querySelector('.photo-info');
   const link=info.querySelector('a');
   const opener=scene.querySelector('.open-highlights');
-  const posts=[...document.querySelectorAll('.insta-strip a')];
-  const records=sources.map(name=>{
-    const src='photos/'+name+'.jpg';
-    const hero=slides.find(el=>el.getAttribute('src')===src);
-    const post=posts.find(a=>a.querySelector('img').getAttribute('src')===src);
-    return {src,title:hero?.dataset.title||post.textContent.replace(' ↗',''),
-      alt:hero?.alt||post.textContent.replace(' ↗',''),url:hero?.dataset.url||post.href};
-  });
+  const records=slides.map(el=>({src:el.src,title:el.dataset.title,alt:el.alt,url:el.dataset.url})).concat([{"title":"Diwali friends 2026","src":"photos/friends26.jpg","url":"https://drive.google.com/drive/folders/1lfeCRfkZnpdroB4XhuICPIT3YdfcXeQC","alt":"Friends gathered by the Diwali stage"},{"title":"Diwali on stage 2025","src":"https://oia.video.nchu.edu.tw/sysdata/album/637/4df4bf74ae04e5638c3c9c9120435452_l.jpg","url":"https://oia.video.nchu.edu.tw/media/2154","alt":"Group on stage at Diwali"}]);
   let selection=0,origin=null;
   const prints=records.map(({src,title},i)=>{
     const card=document.createElement('button');
     card.setAttribute('aria-label','View '+title);
-    const img=new Image();img.alt='';img.loading='lazy';img.src=src;img.draggable=false;
+    const img=new Image();img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=src;img.draggable=false;
     const thumb=document.createElement('button');
     thumb.setAttribute('aria-label','Show '+title);
     thumb.append(img.cloneNode());
@@ -653,10 +647,10 @@ document.querySelectorAll('.insta-strip').forEach(strip=>{
     const dir=Math.sign(i-selection);
     selection=(i+records.length)%records.length;
     const item=records[selection];
-    display.src=item.src;display.alt=item.alt;
+    display.referrerPolicy='no-referrer';display.src=item.src;display.alt=item.alt;
     info.querySelector('strong').textContent=item.title;
     link.href=item.url;
-    link.textContent=item.url.includes('instagram.com')?'See Instagram post ↗':'View Drive album ↗';
+    link.textContent=item.url.includes('instagram.com')?'See Instagram post ↗':item.url.includes('nchu.edu.tw')?'NCHU OIA ↗':'View Drive album ↗';
     table.querySelector('output').textContent='0'+(selection+1)+' / 0'+records.length;
     [...rail.children].forEach((thumb,k)=>thumb.setAttribute('aria-pressed',k===selection));
     display.getAnimations().forEach(anim=>anim.cancel());

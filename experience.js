@@ -11,10 +11,10 @@
   menuPanel.innerHTML='<div class="atlas-head"><span>ISA NCHU &nbsp; / &nbsp; Explore</span><button autofocus aria-label="Close menu">×</button></div><div class="atlas-body"><div class="atlas-links"></div><figure aria-hidden="true"><figcaption></figcaption></figure></div>';
   document.body.append(menuPanel);
   const media=[
-    ['diwali','Indian Students Association'],
+    ['diwali26','Indian Students Association'],
     ['DZL62I1CdL9','Our community in Taichung'],
     ['DXwp30GiVm5','Celebrations and gatherings'],
-    ['DfJ8HfIifvb','Three albums · 387 photos'],
+    ['DfJ8HfIifvb','2025–26 · 393 photos'],
     ['DftZ9YCJSPh','Six films from NCHU'],
     ['DfJ8HfIifvb','Indians at NCHU'],
     ['DeBPBV6idMB','Arrival checklist and student Q&A'],
