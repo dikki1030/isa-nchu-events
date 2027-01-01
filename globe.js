@@ -9,7 +9,9 @@
   let origin=cities[0],yaw=99,pitch=22,nowT=0,raf,last=0,visible=true,drag,manual=false;
   const controls=document.querySelector('.flight-controls'),caption=controls.querySelector('.origin');
   const zh=document.documentElement.lang==='zh-Hant';
-  const tour=cities.filter(c=>c[4]);
+  const tour='HYD BOM CCU BLR DEL MAA GAU AMD COK JAI VTZ PNQ BBI LKO CJB IXC VGA PAT GOI SXR TRV NAG IXR ATQ RJA IDR IXE VNS IXZ IXM RPR IXB TRZ IMF CCJ IXD'.split(' ').map(code=>cities.find(c=>c[3]===code));
+  // Keep the featured cities together for visitors using the arrows.
+  cities.splice(0,cities.length,...tour,...cities.filter(c=>!tour.includes(c)));
   let start=0,stopped=false;
   function showAirport(c,byHand=false){
     origin=c;start=nowT;
@@ -107,7 +109,7 @@
       const c=i?'#6dffce':'#ffb15f';
       circle(x,y,14+4*Math.sin(nowT*3),c+'59');circle(x,y,7,c);circle(x,y,3,'white');
       ctx.font='bold 19px DM, sans-serif';
-      const name=i?(zh?'臺中':'Taichung'):city[3],w=ctx.measureText(name).width+22;
+      const name=i?(zh?'臺中':'Taichung'):city[0],w=ctx.measureText(name).width+22;
       const tx=Math.max(4,Math.min(696-w,x+(i?8:-w-8))),ty=y+15;
       ctx.beginPath();ctx.roundRect(tx,ty,w,33,14);ctx.fillStyle='#061425ec';ctx.fill();
       ctx.fillStyle='#fffbeb';ctx.fillText(name,tx+11,ty+23);
@@ -120,8 +122,8 @@
     raf=requestAnimationFrame(frame);
     if(now-last<33)return;
     nowT+=Math.min(50,now-last)*.001;last=now;
-    if(!stopped&&!drag&&!manual&&nowT-start>=7&&!controls.matches(':hover,:focus-within')){
-      showAirport(tour[(tour.indexOf(origin)+37)%tour.length]);
+    if(!stopped&&!drag&&!manual&&nowT-start>=7&&!controls.matches(':hover')){
+      showAirport(tour[(tour.indexOf(origin)+1)%tour.length]);
     }
     render();
   }
