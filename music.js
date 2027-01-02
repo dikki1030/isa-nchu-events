@@ -15,12 +15,19 @@
  const base=new URL('.',location.href);
  const pages=new Set(['','index.html','about.html','events.html','blog.html','guide.html','team.html','contact.html'].map(p=>new URL(p,base).pathname));
  let ctx,out,timer,next=0,beat=0,wants=true,video=false;
+ let arrangement='campus',parts;
+ const levels={campus:[1,.6,1],festival:[1.08,1.32,1.1],reading:[.74,.06,.42],portraits:[.95,.29,.75]};
+ function mix(name){
+  arrangement=name;
+  if(!parts)return;
+  parts.forEach((part,i)=>part.gain.setTargetAtTime(levels[name][i],ctx.currentTime,.48));
+ }
  const melody=[0,2,4,7,9,7,4,2,4,7,12,9,7,4,2,0,7,9,12,14,12,9,7,4,2,4,7,4,2,0,-5,0];
- function note(at,hz,length,level,type,bend=1){
+ function note(at,hz,length,level,type,bend=1,part=0){
   const osc=ctx.createOscillator(),amp=ctx.createGain();
   osc.type=type;osc.frequency.setValueAtTime(hz*bend,at);osc.frequency.exponentialRampToValueAtTime(hz,at+Math.min(.11,length/3));
   amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(level,at+(type==='triangle'?.009:.085));amp.gain.exponentialRampToValueAtTime(.0001,at+length);
-  osc.connect(amp).connect(out);osc.start(at);osc.stop(at+length+.02);
+  osc.connect(amp).connect(parts[part]);osc.start(at);osc.stop(at+length+.02);
  }
  let analyser;
  const samples=new Float32Array(1024);
@@ -39,12 +46,17 @@
   while(next<ctx.currentTime+.6){
    const k=beat%16;
    if(beat%2===0)note(next,[147,220,294,147][beat/2%4],3.8,.115,'triangle');
-   if([0,6,10].includes(k))note(next,k?143:84,.32,.19,'triangle',1.72);
+   if([0,6,10].includes(k))note(next,k?143:84,.32,.19,'triangle',1.72,1);
    if([1,4,5,8,11,13].includes(k)){
     const key=melody[(Math.floor(beat/16)*6+[1,4,5,8,11,13].indexOf(k))%melody.length];
     const hz=293.665*2**(key/12);
-    note(next,hz,k===4?.63:2,.23,'sine',.954);
-    note(next+.32,hz,1.8,.043,'sine');
+    note(next,hz,k===4?.63:2,.23,'sine',.954,2);
+    note(next+.32,hz,1.8,.043,'sine',1,2);
+   }
+   if([3,7,9,14].includes(k))note(next,209,.15,.066,'sine',1.45,1);
+   if(k===0||k===8){
+    const drone=k===0?146.83:220;
+    [1,2,3,4].forEach((h,j)=>note(next+j*.019,drone*h,4-j*.4,.07/h,'sine',1.004,0));
    }
    beat++;next+=.415;
   }
@@ -74,6 +86,7 @@
    if(!ctx){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     out=ctx.createGain();out.gain.value=0;
+    parts=levels[arrangement].map(level=>{const gain=ctx.createGain();gain.gain.value=level;gain.connect(out);return gain});
     analyser=ctx.createAnalyser();analyser.fftSize=1024;
     out.connect(analyser);analyser.connect(ctx.destination);
     ctx.onstatechange=render;
@@ -97,6 +110,8 @@
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   nextFrame.id='isa-page';
   document.documentElement.classList.add('isa-host');
+  const film=document.getElementById('film');
+  if(!frame&&film){film.dataset.saved=film.src;film.removeAttribute('src')}
   if(!frame)document.querySelectorAll('.proposal iframe').forEach(el=>{
    el.parentElement.querySelector('.pitch')?.style.removeProperty('display');
    el.remove();
@@ -130,7 +145,9 @@
   }else if(frame){
    frame.remove();frame=null;
    document.documentElement.classList.remove('isa-host');
-   document.title=homeTitle;view=window;button=buttonEl;video=false;render();
+   const film=document.getElementById('film');
+   if(film?.dataset.saved)film.src=film.dataset.saved.replace('autoplay=1','autoplay=0');
+   document.title=homeTitle;view=window;button=buttonEl;video=false;window.dispatchEvent(new Event('isa-restore'));render();
   }
  });
  function attach(win,control){
@@ -149,6 +166,20 @@
   win.addEventListener('scroll',dock,{passive:true});
   const doc=win.document;
   doc.addEventListener('click',navigate);
+  const baseline=({guide:'reading',blog:'reading',team:'portraits',events:'festival'})[doc.body.dataset.chapter]||'campus';
+  let override='',area=baseline;
+  function refresh(){if(win===view)mix(override||area)}
+  doc.addEventListener('isa-score',e=>{override=e.detail;refresh()});
+  const sections=new win.IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    const id=entry.target.id;
+    area=['events','events-2026','photos','events-2025'].includes(id)?'festival':['library','stories','programmes','guide'].includes(id)?'reading':id==='representatives'?'portraits':baseline;
+    refresh()
+   }
+  },{rootMargin:'-32% 0px -32% 0px'});
+  doc.querySelectorAll('main>section,main>.chapter,main>#representatives,#home,.quick-guide,footer').forEach(el=>sections.observe(el));
+  refresh();
+  win.addEventListener('isa-restore',refresh);
   function unlock(e){
    if(e.target.closest?.('.isa-music'))return;
    if(wants&&!running()&&!video)start();

@@ -85,9 +85,7 @@ if(chapter==='guide'){
   trigger.focus({preventScroll:true});item.scrollIntoView({block:'center',behavior:moving()?'smooth':'instant'})};
   q('.suitcase',bag).append(b);
  });
- const open=()=>bag.classList.add('unpacked');
- bag.onfocusin=open;
- new IntersectionObserver(([entry],obs)=>{if(entry.isIntersecting){open();obs.disconnect()}},{threshold:.24}).observe(bag);
+
 }
 const show=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
  if(!isIntersecting)return;show.unobserve(target);
