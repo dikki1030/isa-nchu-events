@@ -4,7 +4,7 @@
  const switcher=document.createElement('button');switcher.className='isa-music';
  switcher.innerHTML='<span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>'+(zh?'音樂':'Sound')+'</b>';
  document.querySelector('#language').before(switcher);
- let ctx,out,timer,next,beat=0,wants=false,video=false;
+ let ctx,out,timer,next=0,beat=0,wants=false,video=false;
  const melody=[0,2,4,7,9,7,4,2,4,7,12,9,7,4,2,0,7,9,12,14,12,9,7,4,2,4,7,4,2,0,-5,0];
  function note(at,hz,length,level,type,bend=1){
   const osc=ctx.createOscillator(),amp=ctx.createGain();
@@ -12,8 +12,19 @@
   amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(level,at+(type==='triangle'?.009:.085));amp.gain.exponentialRampToValueAtTime(.0001,at+length);
   osc.connect(amp).connect(out);osc.start(at);osc.stop(at+length+.02);
  }
+ let analyser;
+ const bars=Array.from(switcher.querySelectorAll('i')),samples=new Float32Array(1024);
+ function listen(){
+  if(!document.documentElement.classList.contains('play')){bars.forEach(b=>b.style.removeProperty('height'));return}
+  analyser.getFloatTimeDomainData(samples);
+  bars.forEach((bar,k)=>{
+   let peak=0;
+   for(let i=k*256;i<(k+1)*256;i++)peak=Math.max(peak,Math.abs(samples[i]));
+   bar.style.height=(3+Math.min(17,peak*[180,290,235,150][k])).toFixed(1)+'px';
+  });
+ }
  function schedule(){
-  if(next<ctx.currentTime)next=ctx.currentTime+.06;
+  if(!next||next<ctx.currentTime)next=ctx.currentTime+.06;
   while(next<ctx.currentTime+.6){
    const k=beat%16;
    if(beat%2===0)note(next,[147,220,294,147][beat/2%4],3.8,.115,'triangle');
@@ -36,12 +47,13 @@
   switcher.title=on?(zh?'停止音樂':'Mute music'):(zh?'播放音樂':'Play music');
   switcher.setAttribute('aria-label',switcher.title);
   if(!ctx)return;
-  clearInterval(timer);out.gain.setTargetAtTime(on?.19:0,ctx.currentTime,.09);
-  if(on){schedule();timer=setInterval(schedule,240)}
+  clearInterval(timer);out.gain.setTargetAtTime(on ? .32 : 0,ctx.currentTime,.09);
+  if(on){schedule();timer=setInterval(()=>{schedule();listen()},110)}
+  else bars.forEach(b=>b.style.removeProperty('height'))
  }
  async function play(){
-  if(!ctx){ctx=new AudioContext();out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination)}
-  await ctx.resume();wants=true;video=false;render();
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;analyser=ctx.createAnalyser();analyser.fftSize=1024;out.connect(analyser);analyser.connect(ctx.destination)}
+  await ctx.resume();if(ctx.state!=="running")throw Error("Audio unavailable");wants=true;video=false;render();
  }
  switcher.onclick=async()=>{
   if(wants&&!video){wants=false;render()}else try{await play()}catch{switcher.title=zh?'無法播放音樂':'Music unavailable';return}

@@ -7,54 +7,50 @@
   const menuButton=$('.menu');
   const menuPanel=document.createElement('dialog');
   menuPanel.id='explorer';
-  menuPanel.setAttribute('aria-label','Explore ISA');
-  menuPanel.innerHTML='<div class="atlas-head"><span>ISA NCHU &nbsp; / &nbsp; Explore</span><button autofocus aria-label="Close menu">×</button></div><div class="atlas-body"><div class="atlas-links"></div><figure aria-hidden="true"><figcaption></figcaption></figure></div>';
+  const cn=document.documentElement.lang==='zh-Hant';
+  const word=(en,zh)=>cn?zh:en;
+  const label=word('Menu','選單');
+  const bar='<span>'+label+'</span><i aria-hidden="true"></i><b></b>';
+  menuButton.className='isa-dock';
+  menuButton.innerHTML=bar;
+  document.body.append(menuButton);
+  menuPanel.setAttribute('aria-label',word('Explore ISA','探索學生會'));
+  menuPanel.innerHTML='<div class="dock-inner"><small>ISA NCHU &nbsp; / &nbsp; '+label+'</small><div class="dock-list"></div><div class="dock-social"><small>'+word('Connect','聯絡')+'</small></div><a class="dock-join" href="contact.html">'+word('Get in touch ↗','聯絡我們 ↗')+'</a></div><button class="isa-dock close-dock" autofocus>'+bar+'</button>';
   document.body.append(menuPanel);
-  const media=[
-    ['diwali26','Indian Students Association'],
-    ['DZL62I1CdL9','Our community in Taichung'],
-    ['DXwp30GiVm5','Celebrations and gatherings'],
-    ['DfJ8HfIifvb','2025–26 · 393 photos'],
-    ['DftZ9YCJSPh','Six films from NCHU'],
-    ['DfJ8HfIifvb','Indians at NCHU'],
-    ['DeBPBV6idMB','Arrival checklist and student Q&A'],
-    ['diwali','Elected representatives · 2026–27'],
-    ['DZL62I1CdL9','Email, WhatsApp and Instagram']
-  ];
-  const cover=$('figure',menuPanel);
-  const caption=$('figcaption',cover);
-  let last=-1;
-  function preview(i){
-    if(i===last)return;
-    last=i;
-    const image=new Image();
-    image.alt='';image.src='photos/'+media[i][0]+'.jpg';
-    cover.querySelector('img')?.remove();
-    cover.prepend(image);
-    caption.textContent=media[i][1];
-    if(moving())image.animate([{opacity:.45,transform:'scale(.95) rotate(-2deg)'},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'});
-  }
-  links.forEach((a,i)=>{
-    const link=document.createElement('a');link.href=a.href;
-    link.innerHTML='<small>0'+(i+1)+'</small><strong></strong><span aria-hidden="true">↗</span>';
-    $('strong',link).textContent=a.textContent;
-    link.style.setProperty('--n',i);
-    if(a.hasAttribute('aria-current'))link.setAttribute('aria-current','page');
-    link.onpointerenter=link.onfocus=()=>preview(i);
-    link.onclick=()=>menuPanel.close();
-    $('.atlas-links',menuPanel).append(link);
+  const close=$('.close-dock',menuPanel);
+  $('b',close).textContent=word('Close','關閉');
+  const destinations=links.map((a,i)=>{
+   const link=document.createElement('a');link.href=a.href;link.textContent=a.textContent;
+   link.style.setProperty('--order',i);
+   link.onclick=()=>menuPanel.close();
+   $('.dock-list',menuPanel).append(link);
+   return link;
   });
+  function updateDock(){
+   let i=links.findIndex(a=>a.hasAttribute('aria-current'));
+   if(location.hash==='#videos')i=4;
+   if(/^#(roll|photos|studio|diwali-album|welcome-album|parade-album)$/.test(location.hash))i=3;
+   if(i<0)i=0;
+   destinations.forEach((link,j)=>{link.textContent=links[j].textContent;if(i===j)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+   $('b',menuButton).textContent=destinations[i].textContent;
+   menuButton.setAttribute('aria-label',label+' · '+destinations[i].textContent);
+  }
+  for(const [match,name] of [['instagram.com','Instagram'],['whatsapp.com','WhatsApp'],['mailto:',word('Email','電子郵件')]]){
+   const source=$('footer a[href*="'+match+'"]');
+   if(!source)continue;
+   const link=document.createElement('a');link.href=source.href;link.textContent=name+' ↗';
+   $('.dock-social',menuPanel).append(link);
+  }
   menuButton.onclick=()=>{
-    preview(Math.max(0,links.findIndex(a=>a.hasAttribute('aria-current'))));
-    menuPanel.showModal();menuButton.setAttribute('aria-expanded','true');
-    schedule();
+   updateDock();menuPanel.showModal();menuButton.setAttribute('aria-expanded','true');schedule();
   };
-  menuButton.innerHTML=$('.atlas-head button',menuPanel).innerHTML='<i></i><i></i>';
-  menuButton.title='Explore ISA';
   menuPanel.onclose=()=>{menuButton.setAttribute('aria-expanded','false');schedule()};
-  $('.atlas-head button',menuPanel).onclick=()=>menuPanel.close();
-  menuPanel.onclick=e=>{if(e.target===menuPanel)menuPanel.close()};
-
+  close.onclick=()=>menuPanel.close();
+  menuPanel.onclick=e=>{if(e.target===menuPanel){const r=menuPanel.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)menuPanel.close()}};
+  document.body.classList.add('has-dock');
+  addEventListener('hashchange',updateDock);
+  document.addEventListener('DOMContentLoaded',updateDock);
+  updateDock();
   // Event dates stay selectable; each scene has its own description and original source.
   const archive=$('#events-2026 .grid,#events .grid');
   if(archive){

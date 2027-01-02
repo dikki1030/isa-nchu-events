@@ -25,23 +25,13 @@ if(chapter==='index'){
 }
 if(zh)all('a[href="#events-2026"]').forEach(a=>a.textContent='活動故事');
 if(zh&&q('#events-2026 h2 em'))q('#events-2026 h2 em').textContent='活動故事';
-const dial=q('#explorer');
-if(zh)q('.atlas-head span',dial).textContent='ISA NCHU / 探索';
-all('.atlas-links a').forEach((link,i)=>{
- const preview=()=>{dial.style.setProperty('--atlas',['#ffcf49','#aaebd3','#ff9660','#f5aece','#aabafe','#dcc6ff','#77e4df','#93caff','#ffd776'][i]);dial.dataset.selection=String(i+1)};
- link.addEventListener('pointerenter',preview);link.addEventListener('focus',preview);
-});
 if(chapter==='blog'){
  const meter=document.createElement('div');meter.className='read-line';document.body.append(meter);
  const update=()=>meter.style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
  addEventListener('scroll',update,{passive:true});update();
 }
-const footer=q('footer'),clocks=document.createElement('div');clocks.className='isa-clocks wrap';
-clocks.innerHTML='<div><small>'+t('India','印度')+' · IST</small><time></time></div><a href="contact.html">'+t('Let’s connect','聯絡我們')+' ↗</a><div><small>'+t('Taichung','臺中')+' · TST</small><time></time></div>';
-footer.prepend(clocks);
-const zones=['Asia/Kolkata','Asia/Taipei'].map(timeZone=>new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'}));
-const tick=()=>all('time',clocks).forEach((el,i)=>el.textContent=zones[i].format(new Date()));
-tick();setInterval(tick,15000);
+const connect=document.createElement('a');connect.className='footer-connect';connect.href='contact.html';connect.textContent=t('Let’s connect','聯絡我們')+' ↗';
+q('.skyline-info .zone').after(connect);
 q('.return-isa').innerHTML='<span aria-hidden="true">✈</span>';
 const gallery=q('.photo-grid');
 if(gallery){
@@ -104,4 +94,21 @@ const show=new IntersectionObserver(entries=>entries.forEach(({target,isIntersec
  if(moving())target.animate([{opacity:.2,translate:'0 24px',rotate:'-2deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:570,easing:'cubic-bezier(.18,.8,.26,1)'});
 }));
 all('.story-ink,.isa-clocks,.album,.dispatches article,.roster .panel,.past-event').forEach(el=>show.observe(el));
+})();
+
+// Interactive SVG controls share the site's existing handlers and accessible names.
+(()=>{
+ const tool=document.querySelector('.utility');
+ const svg=body=>'<svg class="glyph" width="25" height="25" viewBox="0 0 32 32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" aria-hidden="true">'+body+'</svg>';
+ tool.querySelector('.lookup').innerHTML=svg('<g class="lens"><circle cx="13" cy="13" r="8.5"/><path d="m19 19 8 8" stroke-width="4"/><path class="glint" d="M8 13a5 5 0 0 1 5-5"/><path class="cross" d="M9 13h8m-4-4v8"/></g><path class="spark" d="M25 2v7m-3.5-3.5h7"/>');
+ tool.querySelector('.palette').innerHTML=svg('<g class="day"><circle cx="16" cy="16" r="6" fill="currentColor"/>'+Array.from({length:8},(_,i)=>'<path d="M16 3v3" transform="rotate('+i*45+' 16 16)"/>').join('')+'</g><g class="night"><path d="M14 4a12 12 0 1 0 14 15A10 10 0 0 1 14 4" fill="currentColor"/><path d="M23 3v7m-3.5-3.5h7M27 12v3m-1.5-1.5h3"/></g>');
+ const control=tool.querySelector('.motion');
+ let old;
+ function paint(){
+  const stop=document.documentElement.classList.contains('paused');
+  const points=stop?['9,5 17,10 17,22 9,27','17,10 27,16 27,16 17,22']:['8,6 13,6 13,26 8,26','19,6 24,6 24,26 19,26'];
+  control.innerHTML=svg(points.map((p,i)=>'<polygon fill="currentColor" stroke-width="1.5" points="'+p+'">'+(old&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'<animate attributeName="points" from="'+old[i]+'" to="'+p+'" dur=".24s" fill="freeze"/>':'')+'</polygon>').join(''));
+  old=points;
+ }
+ paint();document.addEventListener('motionchange',paint);
 })();
