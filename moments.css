@@ -1,10 +1,17 @@
 /* Flight to campus */
-.isa-story{position:relative}
+.front main{display:flow-root}
+.front .season-nav{position:relative;z-index:49}
+.isa-story{position:relative;margin-top:calc(-1 * var(--header-space,0px))}
+.front .isa-story #home{padding-top:var(--header-space,0px)}
+.front.over-sky.has-dock .bar :is(.brand,.utility){background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.front.over-sky header:after{opacity:0}
+.front.has-dock .bar :is(.brand,.utility){transition:background .2s,box-shadow .2s}
+
 
 .isa-frame{position:relative}
-.cinematic{height:calc(185svh - 90px)}
-.cinematic .isa-frame{position:sticky;top:90px;height:calc(100svh - 90px);overflow:clip}
-.cinematic .isa-prints{position:absolute;inset:0;display:grid;align-content:center;padding:0}
+.cinematic{height:185svh}
+.cinematic .isa-frame{position:sticky;top:0;height:100svh;overflow:clip}
+.cinematic .isa-prints{position:absolute;inset:84px 0 0;display:grid;align-content:center;padding:0}
 .cinematic #home{overflow:clip}
 .cinematic .lead{transform:translateX(calc(-12% * var(--turn,0)));opacity:calc(1 - var(--turn,0))}
 .cinematic #earth{scale:calc(1 + var(--turn,0)*.83);translate:calc(-55% * var(--turn,0)) 0}
