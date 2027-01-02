@@ -15,14 +15,13 @@
   menuButton.innerHTML=bar;
   document.body.append(menuButton);
   menuPanel.setAttribute('aria-label',word('Explore ISA','探索學生會'));
-  menuPanel.innerHTML='<div class="dock-inner"><small>ISA NCHU &nbsp; / &nbsp; '+label+'</small><div class="dock-list"></div><div class="dock-social"><small>'+word('Connect','聯絡')+'</small></div><a class="dock-join" href="contact.html">'+word('Get in touch ↗','聯絡我們 ↗')+'</a></div><button class="isa-dock close-dock" autofocus>'+bar+'</button>';
+  menuPanel.innerHTML='<div class="dock-inner"><div class="dock-list"></div></div>';
   document.body.append(menuPanel);
-  const close=$('.close-dock',menuPanel);
-  $('b',close).textContent=word('Close','關閉');
+  menuButton.setAttribute('aria-expanded','false');
   const destinations=links.map((a,i)=>{
    const link=document.createElement('a');link.href=a.href;link.textContent=a.textContent;
    link.style.setProperty('--order',i);
-   link.onclick=()=>menuPanel.close();
+   link.onclick=()=>collapse(false,false);
    $('.dock-list',menuPanel).append(link);
    return link;
   });
@@ -35,18 +34,41 @@
    $('b',menuButton).textContent=destinations[i].textContent;
    menuButton.setAttribute('aria-label',label+' · '+destinations[i].textContent);
   }
-  for(const [match,name] of [['instagram.com','Instagram'],['whatsapp.com','WhatsApp'],['mailto:',word('Email','電子郵件')]]){
-   const source=$('footer a[href*="'+match+'"]');
-   if(!source)continue;
-   const link=document.createElement('a');link.href=source.href;link.textContent=name+' ↗';
-   $('.dock-social',menuPanel).append(link);
+  // Keep the same bar at the bottom of the panel, including its current-page pill.
+  let closing;
+  function collapse(animate=true,restore=true){
+   if(!menuPanel.open)return;
+   function finish(){
+    closing=null;
+    menuPanel.close();
+    document.body.append(menuButton);
+    menuButton.setAttribute('aria-expanded','false');
+    if(restore)menuButton.focus({preventScroll:true});
+    schedule();
+   }
+   if(!animate||!moving()||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    closing?.cancel();finish();return;
+   }
+   if(closing)return;
+   closing=menuPanel.animate([{clipPath:getComputedStyle(menuPanel).clipPath},
+    {clipPath:'inset(calc(100% - 48px) 0 0 round 24px)'}],{duration:235,easing:'cubic-bezier(.5,0,.25,1)'});
+   closing.onfinish=finish;
   }
   menuButton.onclick=()=>{
-   updateDock();menuPanel.showModal();menuButton.setAttribute('aria-expanded','true');schedule();
+   if(menuPanel.open){collapse();return}
+   updateDock();menuPanel.append(menuButton);
+   menuButton.setAttribute('aria-expanded','true');
+   menuPanel.showModal();menuButton.focus({preventScroll:true});
+   $('.dock-inner',menuPanel).scrollTop=0;schedule();
   };
-  menuPanel.onclose=()=>{menuButton.setAttribute('aria-expanded','false');schedule()};
-  close.onclick=()=>menuPanel.close();
-  menuPanel.onclick=e=>{if(e.target===menuPanel){const r=menuPanel.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)menuPanel.close()}};
+  menuPanel.oncancel=e=>{e.preventDefault();collapse()};
+  menuPanel.onclick=e=>{if(e.target===menuPanel){const r=menuPanel.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)collapse()}};
+  menuPanel.onclose=()=>{
+   if(!menuPanel.open&&menuButton.parentElement===menuPanel){
+    closing?.cancel();closing=null;document.body.append(menuButton);
+    menuButton.setAttribute('aria-expanded','false');schedule();
+   }
+  };
   document.body.classList.add('has-dock');
   addEventListener('hashchange',updateDock);
   document.addEventListener('DOMContentLoaded',updateDock);
