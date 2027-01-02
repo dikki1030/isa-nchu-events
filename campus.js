@@ -16,6 +16,110 @@
     const dx=a.x+a.width/2-b.x-b.width/2,dy=a.y+a.height/2-b.y-b.height/2;
     el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(a.width/b.width,a.height/b.height)+')',opacity:.55},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.82,.25,1)'});
   }
+  // Draw two interlocking rings around each chapter photograph.
+  const chapter=one('.chapter');
+  if(chapter){
+    const petals=(n,r,w)=>'<g>'+Array.from({length:n},(_,i)=>'<path transform="rotate('+i*360/n+')" d="M0 -58 Q'+w+' -175 0 -'+r+' Q-'+w+' -175 0 -58Z"/>').join('')+'</g>';
+    chapter.insertAdjacentHTML('afterbegin','<svg class="petal-field" viewBox="-270 -270 540 540" fill="none" stroke="currentColor" stroke-width=".85" aria-hidden="true">'+petals(32,248,57)+petals(16,216,89)+'</svg>');
+  }
+  const ink=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+    if(!isIntersecting)return;
+    ink.unobserve(target);
+    if(!moving())return;
+    if(target.matches('h2'))target.classList.add('ink-in');
+    else all('b',target).forEach((el,i)=>{
+      const end=Number(el.textContent);
+      if(!Number.isFinite(end))return;
+      const start=performance.now()+100*i;
+      const tick=now=>{
+        const t=moving()?Math.min(1,Math.max(0,(now-start)/900)):1;
+        el.textContent=Math.round(end*(1-(1-t)**3));
+        if(t<1)requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }),{threshold:.35});
+  all('section h2,.facts').forEach(el=>ink.observe(el));
+  // Event covers turn from the illustrated poster into a photograph.
+  all('.scene-link .artwork').forEach(art=>{
+    const file=['DftZ9YCJSPh','DeBPBV6idMB','DXwp30GiVm5'][art.dataset.scene];
+    if(!file)return;
+    const link=art.closest('.scene-link'),pic=new Image();
+    pic.alt='';pic.loading='lazy';pic.className='event-print';
+    pic.onerror=()=>toggle.remove();
+    pic.src='photos/'+file+'.jpg';art.append(pic);
+    const toggle=button(t('Photo','照片')+' ↔','flip-cover');
+    toggle.setAttribute('aria-label',t('Switch cover for ','切換封面 ')+one('h3',link.closest('article')).textContent);
+    toggle.setAttribute('aria-pressed','false');
+    toggle.onclick=()=>{
+      const on=link.classList.toggle('show-print');
+      toggle.setAttribute('aria-pressed',on);toggle.textContent=t(on?'Poster':'Photo',on?'海報':'照片')+' ↔';
+    };
+    const box=document.createElement('div');box.className='cover-wrap';link.before(box);box.append(link,toggle);
+  });
+
+  // Six short films share one player and an indexed transport.
+  const episodes=all('.playlist .episode');
+  if(episodes.length){
+    const bar=document.createElement('div');bar.className='film-cuts';
+    const back=button('←',''),next=button('→',''),counter=document.createElement('output');
+    back.setAttribute('aria-label',t('Previous film','上一部'));next.setAttribute('aria-label',t('Next film','下一部'));
+    const current=()=>episodes.findIndex(e=>e.hasAttribute('aria-current'));
+    const updateFilm=()=>{
+      const i=current();
+      counter.textContent=t('Film ','影片 ')+String(i+1).padStart(2,'0')+' / 0'+episodes.length;
+      bar.style.setProperty('--played',100*(i+1)/episodes.length+'%');
+    };
+    back.onclick=()=>episodes[(current()+episodes.length-1)%episodes.length].click();
+    next.onclick=()=>episodes[(current()+1)%episodes.length].click();
+    episodes.forEach(e=>e.addEventListener('click',updateFilm));
+    bar.append(back,counter,next);one('#film').after(bar);updateFilm();
+  }
+
+  // Jump to a chapter in the existing two-track history.
+  const rail=one('.history-scroll');
+  if(rail){
+    const tabs=document.createElement('div');tabs.className='dates-isa';
+    const entries=Array.from(rail.children);
+    entries.forEach((entry,i)=>{
+      const b=button(one('b',entry).textContent,'');
+      b.onclick=()=>{
+        rail.scrollBy({left:entry.getBoundingClientRect().left-rail.getBoundingClientRect().left,behavior:behavior()});
+        entries.forEach((el,j)=>{el.classList.toggle('era-now',i===j);tabs.children[j].setAttribute('aria-pressed',i===j)});
+        if(moving())entry.animate([{opacity:.3,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:360});
+      };
+      tabs.append(b);
+    });
+    rail.before(tabs);
+  }
+
+  // Illustrated story covers link to the corresponding programme.
+  const art=[
+    '<circle r="62" fill="#f9bf57"/><circle r="53" fill="#892e29"/>'+Array.from({length:8},(_,i)=>'<circle transform="rotate('+i*45+') translate(0 -36)" r="12" fill="'+['#ffdc86','#ff915c','#66c1a5'][i%3]+'"/>').join('')+'<circle r="18" fill="#fff1ce"/>',
+    '<path d="M0 64V-42" stroke="#ffe691" stroke-width="5"/>'+[-1,1].map(d=>'<g transform="scale('+d+' 1)"><path fill="#66d9b2" d="M2 48Q8 -4 67 1Q60 46 2 48"/><path fill="#ffc16c" d="M2 1Q3 -49 46 -54Q50 -12 2 1"/></g>').join(''),
+    '<path fill="#ff9957" d="M-78 -45h98v62h-60l-25 19V17h-13z"/><path fill="#6be7cc" style="mix-blend-mode:screen" d="M-20 -17h98v62H60v16L37 45h-57z"/><path d="M-60 -25h57M-60 -12h26M-2 4h58M-2 18h40" stroke="#153147" stroke-width="5"/>'
+  ];
+  all('.story-grid article').forEach((card,i)=>{
+    if(!art[i])return;
+    const a=document.createElement('a');a.href=one('a',card).href;a.className='story-ink';
+    a.setAttribute('aria-label',one('h3',card).textContent);
+    a.innerHTML='<svg viewBox="0 0 320 154" aria-hidden="true"><g transform="translate(160 77)"><g class="rings-isa" fill="none" stroke="#fff" opacity=".22">'+Array.from({length:12},(_,j)=>'<ellipse rx="149" ry="52" transform="rotate('+j*15+')"/>').join('')+'</g><g class="symbol-isa">'+art[i]+'</g></g></svg>';
+    card.prepend(a);
+  });
+
+  const show=one('.start-show');
+  if(show){
+    if(location.hash==='#studio')location.replace('#roll');
+    const dense=button(t('Contact sheet','縮圖總覽'),'photo-density');
+    dense.setAttribute('aria-pressed','false');
+    dense.onclick=()=>{
+      const grid=one('.photo-grid');
+      const compact=grid.classList.toggle('compact-isa');
+      dense.setAttribute('aria-pressed',compact);
+      if(moving())all('button',grid).forEach((el,i)=>el.animate([{scale:.85,opacity:.5},{scale:1,opacity:1}],{duration:250,delay:i*12,fill:'backwards'}));
+    };
+    show.after(dense);
+  }
   const hero=one('.arrival-sky');
   one('.brand').insertAdjacentHTML('afterbegin','<svg class="seal-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" pathLength="100" stroke-dasharray="100" /></svg>');
   const seal=one('.brand img');
@@ -64,7 +168,16 @@
         const close=button('×','profile-x');close.setAttribute('aria-label',t('Close profile','關閉簡介'));
         close.onclick=()=>dlg.close();wrap.append(copy);
         dlg.setAttribute('aria-label',one('h3',copy).textContent);
-        dlg.replaceChildren(close,wrap,more);dlg.showModal();expand(dlg,one('a',card));
+        const group=roster.filter(r=>r.parentElement===card.parentElement),n=group.indexOf(card);
+        const nav=document.createElement('div'),prev=button('←',''),next=button('→',''),count=document.createElement('output');
+        nav.className='profile-turn';count.textContent=(n+1)+' / '+group.length;
+        prev.setAttribute('aria-label',t('Previous member','上一位'));next.setAttribute('aria-label',t('Next member','下一位'));
+        const move=d=>{one('.profile-link',group[(n+d+group.length)%group.length]).click();one(d>0?'.profile-turn button:last-child':'.profile-turn button',dlg).focus({preventScroll:true})};
+        prev.onclick=()=>move(-1);next.onclick=()=>move(1);nav.append(prev,count,next);
+        dlg.onkeydown=e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
+        dlg.replaceChildren(close,wrap,nav,more);
+        if(!dlg.open){dlg.showModal();expand(dlg,one('a',card))}
+        else if(moving())wrap.animate([{opacity:.15,translate:'0 12px'},{opacity:1,translate:'0 0'}],280);
       };
     });
   }

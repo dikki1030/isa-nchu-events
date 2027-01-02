@@ -168,6 +168,26 @@ topics.forEach(name=>{
   b.onclick=()=>{topic=name;filter()};
   guide.querySelector('.years').append(b);
 });
+
+// Give each checklist step a direct route to the matching handbook answer.
+const related=[1,4,0,3,14,10,8];
+guide.querySelectorAll('.steps label').forEach((label,i)=>{
+  const row=document.createElement('div'),go=document.createElement('button');
+  row.className='step-pair';go.className='step-answer';go.type='button';
+  go.textContent=isZh?'說明 ↗':'Help ↗';
+  const answer=list.children[related[i]];
+  go.setAttribute('aria-label',answer.querySelector('summary').textContent);
+  label.before(row);row.append(label,go);
+  go.onclick=()=>{
+    input.value='';topic='All';filter();
+    const answer=list.children[related[i]],trigger=answer.querySelector('button,summary');
+    if(trigger.tagName==='SUMMARY')answer.open=true;
+    else if(trigger.getAttribute('aria-expanded')!=='true')trigger.click();
+    trigger.focus({preventScroll:true});
+    answer.scrollIntoView({block:'start'});
+    if(document.documentElement.classList.contains('play'))answer.animate([{backgroundColor:'#ffab554d'},{backgroundColor:'transparent'}],850);
+  };
+});
 input.oninput=filter;
 filter();
 })();
