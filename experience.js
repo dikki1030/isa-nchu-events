@@ -138,14 +138,6 @@
       if(cinema.classList.contains('theatre'))cinema.scrollTop=0;
     }));
   }
-  // Let students address the committee by role without exposing individual addresses.
-  $$('.people article').forEach(card=>{
-    const role=$('.label',card).textContent;
-    const a=document.createElement('a');a.className='role-mail';
-    a.href='mailto:nchu.indiansa@gmail.com?subject='+encodeURIComponent('For the '+role+' · NCHU ISA');
-    a.textContent='Email the '+role+' ↗';
-    card.append(a);
-  });
   const contents=$$('.contents a');
   if(contents.length){
     const topics=contents.map(a=>$(a.hash));
