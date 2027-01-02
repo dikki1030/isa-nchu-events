@@ -1,0 +1,65 @@
+// Original pentatonic melody over a plucked fifth. No samples or third-party audio.
+(()=>{
+ const zh=document.documentElement.lang==='zh-Hant';
+ const switcher=document.createElement('button');switcher.className='isa-music';
+ switcher.innerHTML='<span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>'+(zh?'音樂':'Sound')+'</b>';
+ document.querySelector('#language').before(switcher);
+ let ctx,out,timer,next,beat=0,wants=false,video=false;
+ const melody=[0,2,4,7,9,7,4,2,4,7,12,9,7,4,2,0,7,9,12,14,12,9,7,4,2,4,7,4,2,0,-5,0];
+ function note(at,hz,length,level,type,bend=1){
+  const osc=ctx.createOscillator(),amp=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(hz*bend,at);osc.frequency.exponentialRampToValueAtTime(hz,at+Math.min(.11,length/3));
+  amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(level,at+(type==='triangle'?.009:.085));amp.gain.exponentialRampToValueAtTime(.0001,at+length);
+  osc.connect(amp).connect(out);osc.start(at);osc.stop(at+length+.02);
+ }
+ function schedule(){
+  if(next<ctx.currentTime)next=ctx.currentTime+.06;
+  while(next<ctx.currentTime+.6){
+   const k=beat%16;
+   if(beat%2===0)note(next,[147,220,294,147][beat/2%4],3.8,.115,'triangle');
+   if([0,6,10].includes(k))note(next,k?143:84,.32,.19,'triangle',1.72);
+   if([1,4,5,8,11,13].includes(k)){
+    const key=melody[(Math.floor(beat/16)*6+[1,4,5,8,11,13].indexOf(k))%melody.length];
+    const hz=293.665*2**(key/12);
+    note(next,hz,k===4?.63:2,.23,'sine',.954);
+    note(next+.32,hz,1.8,.043,'sine');
+   }
+   beat++;next+=.415;
+  }
+ }
+ function keepControl(){switcher.classList.toggle('sound-dock',wants&&scrollY>90)}
+ window.addEventListener('scroll',keepControl,{passive:true});
+ function render(){
+  keepControl();
+  const on=wants&&!video&&!document.hidden;
+  switcher.setAttribute('aria-pressed',String(on));switcher.querySelector('b').textContent=on?(zh?'靜音':'Mute'):(zh?'音樂':'Sound');
+  switcher.title=on?(zh?'停止音樂':'Mute music'):(zh?'播放音樂':'Play music');
+  switcher.setAttribute('aria-label',switcher.title);
+  if(!ctx)return;
+  clearInterval(timer);out.gain.setTargetAtTime(on?.19:0,ctx.currentTime,.09);
+  if(on){schedule();timer=setInterval(schedule,240)}
+ }
+ async function play(){
+  if(!ctx){ctx=new AudioContext();out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination)}
+  await ctx.resume();wants=true;video=false;render();
+ }
+ switcher.onclick=async()=>{
+  if(wants&&!video){wants=false;render()}else try{await play()}catch{switcher.title=zh?'無法播放音樂':'Music unavailable';return}
+  try{localStorage.setItem('isaSound',String(wants))}catch{}
+ };
+ function hush(){video=true;render()}
+ document.addEventListener('click',e=>{if(e.target.closest('.episode,.pitch,.watch-wide'))hush()},true);
+ window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')hush()},80));
+ document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')hush()},true);
+ document.addEventListener('visibilitychange',render);
+ window.addEventListener('pagehide',()=>clearInterval(timer));
+ window.addEventListener('pageshow',render);
+ render();
+ try{if(localStorage.getItem('isaSound')==='true'){
+ const resume=e=>{
+  document.removeEventListener('click',resume,true);
+  if(!video&&!e.target.closest('.isa-music,.episode,.pitch,.watch-wide,a'))play().catch(()=>{});
+ };
+ document.addEventListener('click',resume,true);
+ }}catch{}
+})();

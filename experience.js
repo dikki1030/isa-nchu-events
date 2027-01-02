@@ -56,6 +56,21 @@
   menuPanel.onclick=e=>{if(e.target===menuPanel)menuPanel.close()};
 
   // Event dates stay selectable; each scene has its own description and original source.
+  const archive=$('#events-2026 .grid,#events .grid');
+  if(archive){
+    const tr=(en,cn)=>document.documentElement.lang==='zh-Hant'?cn:en;
+    archive.closest('section').classList.add('festival-index');
+    const stories=[
+      ['2026',tr('Anniversary Parade','校慶遊行'),tr('Walk with the Indian student community through NCHU’s anniversary parade.','和印度學生一起參與中興大學校慶遊行。'),'events.html#parade-album',tr('Browse 96 photos','瀏覽 96 張照片'),'<img src="photos/parade26.jpg" loading="lazy" alt="">'],
+      ['2024',tr('Cultural Festival','國際文化節'),tr('Indian dancers opened the festival with classical, regional and contemporary performances.','印度舞者以古典、地方和當代舞蹈為文化節揭開序幕。'),'blog.html#india',tr('University stories','校園故事'),'<b>Rhythms<br>of India</b>'],
+      ['2025–26',tr('Language Mix','語言交流'),tr('Explore festival food with Riya and everyday life in India and Taiwan with Sai Dheeraj.','跟著 Riya 探索節慶美食，和 Sai Dheeraj 一起認識印度與臺灣的日常生活。'),'blog.html#mix-2',tr('Explore the sessions','探索交流活動'),'<b>नमस्ते<br>你好!</b>']
+    ];
+    stories.forEach(([date,title,copy,href,cta,art])=>{
+      const block=document.createElement('article');
+      block.innerHTML='<div class="artwork" aria-hidden="true"><div class="isa-poster">'+art+'</div></div><div class="label">'+date+'</div><h3>'+title+'</h3><p>'+copy+'</p><a href="'+href+'">'+cta+' →</a>';
+      archive.append(block);
+    });
+  }
   const events=$$('.grid article:has(.artwork)');
   if(events.length){
     const grid=events[0].parentElement;
@@ -89,7 +104,7 @@
       dates[to].focus();pick(to);
     };
     const loadEvent=()=>{
-      const i=['#diwali','#welcome-party','#indian-night'].indexOf(location.hash);
+      const i=['#diwali','#welcome-party','#indian-night','#parade','#cultural-festival','#language-mix'].indexOf(location.hash);
       if(i===-1)return;
       pick(i);grid.scrollIntoView({block:'center',behavior:'instant'});
     };
