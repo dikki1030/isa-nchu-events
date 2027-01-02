@@ -59,6 +59,35 @@
   if(wants&&!video){wants=false;render()}else try{await play()}catch{switcher.title=zh?'無法播放音樂':'Music unavailable';return}
   try{localStorage.setItem('isaSound',String(wants))}catch{}
  };
+ // Keep the active Web Audio context alive while showing contact options.
+ let contact;
+ function contactPanel(){
+  const panel=document.createElement('dialog');
+  panel.id='isa-contact';
+  panel.setAttribute('aria-labelledby','isa-contact-title');
+  panel.innerHTML='<form method="dialog"><span>ISA NCHU</span><button autofocus aria-label="'+(zh?'關閉':'Close contact')+'">×</button></form><h2 id="isa-contact-title">'+(zh?'聯絡我們':'Get in touch')+'</h2>';
+  for(const [host,label] of [['whatsapp.com',zh?'加入 WhatsApp':'Join WhatsApp'],['instagram.com','Instagram'],['mailto:',zh?'寄信給學生會':'Email ISA'],['guide.html',zh?'學生指南':'Student Guide']]){
+   const source=document.querySelector('footer a[href*="'+host+'"]');
+   if(!source)continue;
+   const a=document.createElement('a');
+   a.href=source.href;
+   a.textContent=label;
+   if(a.origin!==location.origin && a.protocol==='https:'){a.target='_blank';a.rel='noopener'}
+   panel.append(a);
+  }
+  panel.onclick=e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()};
+  document.body.append(panel);
+  return panel;
+ }
+ document.addEventListener('click',e=>{
+  if(!wants||video||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.target==='_blank'||a.href!==new URL('contact.html',location.href).href)return;
+  e.preventDefault();
+  a.closest('dialog[open]')?.close();
+  contact??=contactPanel();
+  if(!contact.open)contact.showModal();
+ });
  function hush(){video=true;render()}
  document.addEventListener('click',e=>{if(e.target.closest('.episode,.pitch,.watch-wide'))hush()},true);
  window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')hush()},80));
