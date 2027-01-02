@@ -164,9 +164,9 @@
       link.onclick=()=>{
         const copy=card.cloneNode(true),wrap=document.createElement('div');
         wrap.className=card.parentElement.className;copy.removeAttribute('data-reveal');
-        one('.profile-link',copy).remove();one('a',copy).classList.remove('unveil');
+        one('.profile-link',copy).remove();one('a',copy)?.classList.remove('unveil');
         const source=one('a',copy),more=document.createElement('a');
-        more.href=source.href;more.target='_blank';more.rel='noopener';more.className='btn';
+        if(source)more.href=source.href;more.target='_blank';more.rel='noopener';more.className='btn';
         more.textContent=t('Election announcement ↗','選舉公告 ↗');
         const close=button('×','profile-x');close.setAttribute('aria-label',t('Close profile','關閉簡介'));
         close.onclick=()=>dlg.close();wrap.append(copy);
@@ -178,8 +178,8 @@
         const move=d=>{one('.profile-link',group[(n+d+group.length)%group.length]).click();one(d>0?'.profile-turn button:last-child':'.profile-turn button',dlg).focus({preventScroll:true})};
         prev.onclick=()=>move(-1);next.onclick=()=>move(1);nav.append(prev,count,next);
         dlg.onkeydown=e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
-        dlg.replaceChildren(close,wrap,nav,more);
-        if(!dlg.open){dlg.showModal();expand(dlg,one('a',card))}
+        dlg.replaceChildren(close,wrap,nav,...(source?[more]:[]));
+        if(!dlg.open){dlg.showModal();expand(dlg,one('.portrait,.former-photo',card))}
         else if(moving())wrap.animate([{opacity:.15,translate:'0 12px'},{opacity:1,translate:'0 0'}],280);
       };
     });
