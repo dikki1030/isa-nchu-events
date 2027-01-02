@@ -123,7 +123,10 @@
   const hero=one('.arrival-sky');
   one('.brand').insertAdjacentHTML('afterbegin','<svg class="seal-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" pathLength="100" stroke-dasharray="100" /></svg>');
   const seal=one('.brand img');
-  new ResizeObserver(()=>one('.brand').style.setProperty('--seal',seal.offsetWidth+'px')).observe(seal);
+  const emblem=document.createElement('span');
+  emblem.className='brand-emblem';
+  seal.before(emblem);
+  emblem.append(seal,one('.brand .seal-ring'));
   if(hero){
     if(cn)one('.lead .actions .text').textContent='探索活動 ↗';
     new IntersectionObserver(([entry])=>document.body.classList.toggle('on-globe',entry.isIntersecting),{threshold:0}).observe(hero);

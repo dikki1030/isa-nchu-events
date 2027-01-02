@@ -204,3 +204,10 @@ body.has-dock .bar .utility{gap:6px}
 }
 @media(max-width:500px){body.has-dock .bar .utility{gap:4px}.has-dock .bar .utility button:is(.motion,.lookup,.palette){width:34px;height:34px}.has-dock .glyph{width:22px;height:22px}}
 @media(max-width:370px){.has-dock .brand{font-size:14px;gap:4px}.has-dock .bar .brand img{width:25px;height:25px}}
+
+.brand-emblem{position:relative;display:grid;flex:none}
+.brand-emblem img{display:block}
+.brand-emblem .seal-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);translate:none}
+.play .brand:is(:hover,:focus-visible) .seal-ring circle{animation:seal-redraw .65s ease-out both}
+@keyframes seal-redraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.brand .seal-ring circle{animation:none!important}}
