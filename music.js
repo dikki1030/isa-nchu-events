@@ -1,11 +1,17 @@
 // One plucked melody per tab. The top window owns the audio clock.
 (()=>{
+ if(document.querySelector('.isa-music'))return;
  const buttonEl=document.createElement('button');
  buttonEl.className='isa-music';
  buttonEl.innerHTML='<span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b></b>';
  document.querySelector('#language').before(buttonEl);
  if(parent!==window){
-  try{if(parent.isaPlayer && parent.isaPlayer.attach(window,buttonEl))return}catch{}
+  try{
+   if(parent.isaPlayer){
+    parent.isaPlayer.attach(window,buttonEl);
+    return;
+   }
+  }catch{}
  }
  let button=buttonEl,view=window,frame=null;
  const homeTitle=document.title;
@@ -45,19 +51,17 @@
   if(!next||next<ctx.currentTime)next=ctx.currentTime+.06;
   while(next<ctx.currentTime+.6){
    const k=beat%16;
-   if(beat%2===0)note(next,[147,220,294,147][beat/2%4],3.8,.115,'triangle');
+   if(beat%2===0)note(next,[147,220,294,147][beat/2%4], .76,.09,'triangle');
    if([0,6,10].includes(k))note(next,k?143:84,.32,.19,'triangle',1.72,1);
    if([1,4,5,8,11,13].includes(k)){
     const key=melody[(Math.floor(beat/16)*6+[1,4,5,8,11,13].indexOf(k))%melody.length];
     const hz=293.665*2**(key/12);
-    note(next,hz,k===4?.63:2,.23,'sine',.954,2);
-    note(next+.32,hz,1.8,.043,'sine',1,2);
+    // End each phrase before the next attack, including the quick 4–5 pair.
+    const ticks=({1:3,4:1,5:3,8:3,11:2,13:4})[k];
+    note(next,hz,Math.min(1.08,ticks*.415-.055),.21,'sine',.984,2);
    }
    if([3,7,9,14].includes(k))note(next,209,.15,.066,'sine',1.45,1);
-   if(k===0||k===8){
-    const drone=k===0?146.83:220;
-    [1,2,3,4].forEach((h,j)=>note(next+j*.019,drone*h,4-j*.4,.07/h,'sine',1.004,0));
-   }
+
    beat++;next+=.415;
   }
  }
