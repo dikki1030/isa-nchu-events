@@ -1,22 +1,4 @@
-/* Full-screen index */
-body:has(#explorer[open],.event-film[open]){overflow:hidden}
-body #explorer[open]{inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:none;border-radius:0;background:#191638;color:#fff7e7;backdrop-filter:none;overflow:auto}
-#explorer .dock-inner{width:min(1320px,100%);min-height:100%;margin:auto;padding:clamp(20px,4vh,46px) 6vw 36px;display:grid;grid-template-columns:1.25fr 1fr;gap:10px 6%;align-content:center;box-sizing:border-box}
-#explorer .dock-inner>small,#explorer .dock-list,#explorer .dock-social{grid-column:1}
-#explorer .dock-list a{font:600 clamp(26px,min(5vw,6dvh),72px)/1.07 DM,sans-serif;letter-spacing:-.056em;min-height:0;padding-block:.045em;color:inherit;border:0}
-#explorer .dock-list a:before{content:attr(data-folio);font:600 12px DM,sans-serif;letter-spacing:0;align-self:center;color:var(--nav-ink);width:2em}
-#explorer .dock-list a:is(:hover,:focus-visible,[aria-current]){color:var(--nav-ink)}
-#explorer .dock-social{margin:6px 0 0}
-#explorer .dock-social a{font-size:14px;margin-right:16px}
-#explorer .dock-join{display:none}
-#explorer .nav-print{grid-area:2/2/4/3;align-self:center;position:relative;aspect-ratio:4/5;max-height:65vh;max-width:100%;border-radius:52% 52% 5px 5px;overflow:hidden;background:var(--nav-ink);rotate:3deg}
-.nav-print img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.nav-caption{position:absolute;bottom:0;inset-inline:0;padding:18px;background:var(--nav-ink);color:#18142f;font:700 18px DM,sans-serif}
-body #explorer .close-dock{position:fixed;top:16px;right:4vw;bottom:auto;left:auto;width:138px;height:46px;border:1px solid #ffffff66;background:#191638}
-#explorer .close-dock b{display:none}
-html.play body #explorer[open]{animation:lift-index .55s cubic-bezier(.19,.82,.17,1)}
-@keyframes lift-index{from{clip-path:inset(100% 0 0 round 45%)}to{clip-path:inset(0)}}
-@media(max-width:849px){#explorer .dock-inner{display:block;padding:76px 7vw 24px}#explorer .nav-print{display:none}#explorer .dock-list a{font-size:clamp(29px,min(9vw,6.25dvh),55px);padding-block:.12em}#explorer .dock-social{margin-top:20px}}
+body:has(.event-film[open]){overflow:hidden}
 /* Stories */
 .story-launch,.bag-key,.column-toggle{display:block;width:fit-content;border:none;border-radius:60px;background:#251947;color:#fff6da;padding:13px 21px;font:700 15px DM,sans-serif;cursor:pointer;margin:15px 0;transition:translate .22s}
 .timeline .story-launch{background:var(--tone,#ffca68);color:#19142d}

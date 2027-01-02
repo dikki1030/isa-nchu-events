@@ -7,33 +7,6 @@ const node=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls
 const btn=(cls,txt,fn)=>{const b=node('button',cls,txt);b.type='button';b.onclick=fn;return b};
 const fx=(el,frames,ms=540,delay=0)=>motion()&&el.animate(frames,{duration:ms,delay,easing:'cubic-bezier(.19,.85,.23,1)',fill:'backwards'});
 const pic=(id,alt='')=>{const img=new Image();img.alt=alt;img.decoding='async';img.src='photos/'+id+'.jpg';return img};
-const menu=q('#explorer'),links=all('.dock-list a',menu);
-const covers=['friends26','DZL62I1CdL9','diwali26','DftZ9YCJSPh','DfJ8HfIifvb','DXwp30GiVm5','DeBPBV6idMB','De9BKBuvM0t','welcome'];
-const tones=['#ffd578','#b3e4cf','#ffad83','#e2bafd','#fbb8d5','#ffe49a','#aae3fd','#fba991','#95ebd8'];
-const preview=node('div','nav-print');preview.setAttribute('aria-hidden','true');
-const caption=node('div','nav-caption');preview.append(caption);q('.dock-inner',menu).append(preview);
-let current=-1,token=0;
-function focusPage(i){
- if(current===i)return;
- current=i;const key=++token;
- menu.style.setProperty('--nav-ink',tones[i]);
- caption.textContent='0'+(i+1)+'   /   '+links[i].textContent;
- if(!matchMedia('(min-width:850px)').matches)return;
- const image=pic(covers[i]);
- image.onload=()=>{if(key!==token)return;const old=q('img',preview);preview.prepend(image);old?.remove();
- fx(image,[{clipPath:'inset(100% 0 0)',scale:1.15},{clipPath:'inset(0)',scale:1}],580)};
-}
-links.forEach((a,i)=>{
- a.dataset.folio='0'+(i+1);
- a.onpointerenter=a.onfocus=()=>focusPage(i);
-});
-new MutationObserver(()=>{if(menu.open)focusPage(Math.max(0,links.findIndex(a=>a.hasAttribute('aria-current'))))}).observe(menu,{attributes:true,attributeFilter:['open']});
-function shut(){if(!motion()){menu.close();return}
- const a=fx(menu,[{clipPath:'inset(0)'},{clipPath:'inset(0 0 100%)'}],300);
- if(a)a.onfinish=()=>menu.close();else menu.close()
-}
-q('.close-dock span',menu).textContent=t('Close','關閉');
-q('.close-dock',menu).onclick=shut;menu.oncancel=e=>{e.preventDefault();shut()};
 const chapter=document.body.dataset.chapter;
 if(chapter==='about'){
  const section=node('section','field-notes wrap');section.id='our-work';
